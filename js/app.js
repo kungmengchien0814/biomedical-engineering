@@ -14,27 +14,37 @@ const chart=(el,fn)=>{redraw.set(el,fn);ro.observe(el)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ================= 進度：只存在這個瀏覽器 ================= */
-const KEY='biomedical-engineering-v1',S={done:{},cards:{},best:null,qz:{}};
+const KEY='biomedical-engineering-v1',S={done:{},cards:{},best:null,qz:{},miss:{},fresh:{d:0,n:0,x:0},at:null,saved:0};
 try{const o=JSON.parse(localStorage.getItem(KEY));for(const k in S)if(o?.[k])S[k]=o[k]}catch{}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+/* 間隔複習，字卡和錯題共用：第 l 級隔 GAP[l] 天再考。紀錄是 {l 級數, t 上次作答的時間} */
+const GAP=[0,1,2,4,7,15,30],day=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);
+const wait=r=>day(r.t)+GAP[Math.min(r.l,6)]-day(Date.now()),later=n=>n<=1?'明天':n===2?'後天':n+' 天後';
+const OUT=9,qid=q=>{let h=5381;for(const c of q.q)h=(h*33^c.codePointAt(0))>>>0;return q.c+'-'+h.toString(36)}; // OUT：錯題連對三次，不再考
+const cardsDue=()=>WORDS.filter(w=>S.cards[w[0]]&&wait(S.cards[w[0]])<=0),missAll=()=>QUIZ.filter(q=>(S.miss[qid(q)]?.l??OUT)<OUT),missDue=()=>missAll().filter(q=>wait(S.miss[qid(q)])<=0);
 /* 目錄與「讀完了」 */
 const sheet=id('sheet'),bar=id('bar');
-sheet.innerHTML=id('toc').innerHTML+'<a href="#top"><b>3D 模型</b><span>回到最上面</span></a><p>讀完的章節會打勾。</p>';
+sheet.innerHTML=id('toc').innerHTML+'<a href="#me"><b>進度</b><span>匯出、匯入</span></a><a href="#top"><b>3D 模型</b><span>回到最上面</span></a><p>讀完的章節會打勾。</p>';
 const openToc=v=>{sheet.hidden=!v;bar.setAttribute('aria-expanded',v)};
 bar.onclick=()=>openToc(sheet.hidden);sheet.onclick=e=>{if(e.target.closest('a'))openToc(false)};
 document.addEventListener('pointerdown',e=>{if(!sheet.hidden&&!e.target.closest('#sheet,#bar'))openToc(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){openToc(false);bar.focus()}});
+/* 可以讀的章節，和一章底下的所有區塊 */
+const READ=$$('[data-done]').map(b=>b.dataset.done),parts=k=>{const r=[id(k)];for(let e=r[0].nextElementSibling;e&&!e.id;e=e.nextElementSibling)if(e.tagName==='SECTION')r.push(e);return r};
 /* 手機上方那一條：捲過目錄才出現，寫著現在在哪一章 */
 {
 const links=$$('a[href^="#"]',id('toc')).map(a=>[a,id(a.hash.slice(1))]),toc=id('toc');let at=null,tick=0;
-const where=()=>{tick=0;const past=toc.getBoundingClientRect().bottom<0;bar.hidden=!past;if(!past)return openToc(false);
+const where=()=>{tick=0;const past=toc.getBoundingClientRect().bottom<0;bar.hidden=!past;if(!past)openToc(false);
   let now=links[0][0];for(const[a,s]of links)if(s.getBoundingClientRect().top<140)now=a;if(now===at)return;at=now;
   id('barN').textContent=$('b',now).textContent;id('barS').textContent=$('span',now).textContent;$$('a',sheet).forEach(a=>a.hash===now.hash?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
-addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(where)},{passive:true});addEventListener('resize',where);where();
+/* 停下來讀三秒，就記住在哪一章、哪個小標 */
+let still=0;const stay=()=>{const k=at?.hash.slice(1);if(!READ.includes(k)||id(k).getBoundingClientRect().top>200)return;
+  let h='';for(const s of parts(k))for(const x of $$('h2,h3',s))if(x.getBoundingClientRect().top<170)h=x.textContent;S.at={k,h,t:Date.now()};save()};
+addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(where);clearTimeout(still);still=setTimeout(stay,3000)},{passive:true});addEventListener('resize',where);where();
 }
 function paint(){
   $$('.toc a,#sheet a').forEach(a=>a.classList.toggle('done',!!S.done[a.hash.slice(1)]?.v));
-  $$('[data-done]').forEach(b=>{const v=!!S.done[b.dataset.done]?.v;b.setAttribute('aria-pressed',v);b.textContent=v?'讀完了 ✓':'這章讀完了'});
+  $$('[data-done]').forEach(b=>{const v=!!S.done[b.dataset.done]?.v;b.setAttribute('aria-pressed',v);b.textContent=v?'讀完了 ✓':'這章讀完了'});me();hello();
 }
 $$('[data-done]').forEach(b=>b.onclick=()=>{const k=b.dataset.done;S.done[k]={v:S.done[k]?.v?0:1,t:Date.now()};paint();save()});
 
@@ -402,16 +412,28 @@ st.addEventListener('input',go);chart(el,draw);go();
 }
 
 /* ================= 字卡 ================= */
-const card={open:false,w:null,last:[]};
+let openMiss;const refresh=[];
+const NEW=12,card={open:false,w:null,last:[],early:null}; // 一天最多 12 個新字
+const today=()=>{const d=day(Date.now());if(S.fresh.d!==d)S.fresh={d,n:0,x:0};return S.fresh}; // n 今天看過的新字，x 今天多要的
+const show=(o)=>{for(const k of['fcShow','fcNo','fcYes','fcMiss','fcMore','fcEarly'])id(k).hidden=!o.includes(k)};
+const word=(t,l)=>{const e=id('fcW');e.lang=l;e.textContent=t;fit()},fit=()=>{const e=id('fcW');e.style.fontSize='';const k=e.clientWidth/e.scrollWidth;if(k<1)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*k*.985+'px'}; // 太長的字縮小，不斷成兩行
+chart(id('fcW'),fit);
 function nextCard(){
-  const now=WORDS.map((w,i)=>({w,i,s:S.cards[w[0]]||{l:0,t:0}})).filter(x=>!card.last.includes(x.i)).sort((a,b)=>a.s.l-b.s.l||a.s.t-b.s.t||a.i-b.i);
-  const low=now.filter(x=>x.s.l===now[0].s.l&&x.s.t===now[0].s.t),x=low[Math.floor(Math.random()*low.length)];
-  card.w=x.w;card.last=[...card.last,x.i].slice(-4);card.open=false;
-  id('fcW').textContent=x.w[0];id('fcS').replaceChildren();id('fcZ').textContent='先猜意思，再拆開';id('fcZ').className='zh q';id('fcShow').hidden=false;id('fcNo').hidden=id('fcYes').hidden=true;meter()}
-function meter(){const n=WORDS.filter(w=>S.cards[w[0]]?.l>0).length;id('fcM').style.setProperty('--w',n/WORDS.length*100+'%');id('fcN').textContent=n===WORDS.length?`${WORDS.length} 個都記得了，繼續按會從最久沒看的開始複習。`:`已經記得 ${n}／${WORDS.length} 個。按「再看一次」的字會比較快再出現。`}
-id('fcShow').onclick=()=>{card.open=true;const[w,s,z]=card.w;id('fcS').innerHTML=s.map(([a,b])=>`<div><b lang="en">${a}</b><span>${b}</span></div>`).join('');id('fcZ').textContent=z;id('fcZ').className='zh';id('fcShow').hidden=true;id('fcNo').hidden=id('fcYes').hidden=false;id('fcYes').focus({preventScroll:true})};
-const rate=ok=>{const k=card.w[0],c=S.cards[k]||{l:0};S.cards[k]={l:ok?Math.min(5,c.l+1):0,t:Date.now()};save();nextCard()};
-id('fcYes').onclick=()=>rate(true);id('fcNo').onclick=()=>rate(false);nextCard();
+  const f=today(),all=WORDS.map((w,i)=>({w,i,r:S.cards[w[0]]})),due=all.filter(x=>x.r&&wait(x.r)<=0).sort((a,b)=>a.r.l-b.r.l||a.r.t-b.r.t),neu=all.filter(x=>!x.r),left=Math.max(0,Math.min(neu.length,NEW+f.x-f.n));
+  let p=due.find(x=>!card.last.includes(x.i));if(!p&&left)p=neu[Math.floor(Math.random()*neu.length)];
+  if(!p&&card.early){p=all.filter(x=>x.r&&wait(x.r)>0&&!card.early.has(x.i)).sort((a,b)=>wait(a.r)-wait(b.r)||a.r.t-b.r.t)[0];if(p)card.early.add(p.i)}if(!p)p=due[0];
+  const n=all.filter(x=>x.r?.l>0).length;id('fcM').style.setProperty('--w',n/WORDS.length*100+'%');
+  if(!p){card.w=null;card.early=null;const g={};for(const x of all)if(x.r)g[wait(x.r)]=(g[wait(x.r)]||0)+1;const m=missDue().length;
+    word('今天的做完了','zh-Hant');id('fcZ').textContent='';id('fcS').innerHTML=Object.keys(g).map(Number).sort((a,b)=>a-b).slice(0,4).map(k=>`<div><b>${g[k]}</b><span>${later(k)}再考</span></div>`).join('');
+    id('fcMiss').textContent=`接著複習錯題 ${m} 題`;id('fcMore').textContent=`再來 ${Math.min(NEW,neu.length)} 個新字`;show([m&&'fcMiss',neu.length&&'fcMore','fcEarly']);id('fcN').textContent=`記得 ${n}／${WORDS.length} 個。`;hello();return}
+  card.w=p.w;card.last=[...card.last,p.i].slice(-4);card.open=false;
+  word(p.w[0],'en');id('fcS').replaceChildren();id('fcZ').textContent='先猜意思，再拆開';id('fcZ').className='zh q';show(['fcShow']);
+  id('fcN').textContent=card.early&&p.r&&wait(p.r)>0?`這個字${later(wait(p.r))}才要考。記得就照原本的日期，忘了就從頭算。`:`記得 ${n}／${WORDS.length} 個。今天還有 ${[due.length&&due.length+' 個要複習',left&&left+' 個新字'].filter(Boolean).join('、')}。`;hello()}
+id('fcShow').onclick=()=>{card.open=true;const[w,s,z]=card.w,r=S.cards[w];id('fcS').innerHTML=s.map(([a,b])=>`<div><b lang="en">${a}</b><span>${b}</span></div>`).join('');id('fcZ').textContent=z;id('fcZ').className='zh';show(['fcNo','fcYes']);
+  id('fcYes').innerHTML='記得了'+(r&&wait(r)>0?'':`<small>${later(GAP[Math.min(6,(r?.l||0)+1)])}再考</small>`);id('fcYes').focus({preventScroll:true})};
+const rate=ok=>{const k=card.w[0],c=S.cards[k],t=Date.now();if(!c)today().n++;if(!ok)S.cards[k]={l:0,t};else if(!c||wait(c)<=0)S.cards[k]={l:Math.min(6,(c?.l||0)+1),t};save();nextCard();$('button:not([hidden])',id('fcB')).focus({preventScroll:true})};
+id('fcYes').onclick=()=>rate(true);id('fcNo').onclick=()=>rate(false);
+id('fcMore').onclick=()=>{today().x+=NEW;save();nextCard()};id('fcEarly').onclick=()=>{card.early=new Set;nextCard()};
 
 /* ================= 自測：選擇題、計算題 ================= */
 {
@@ -420,20 +442,24 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const btn=(x,f,alt)=>{const b=el('button','nx'+(alt?' alt':''),x);b.type='button';b.onclick=f;return b};
 const row=(...b)=>{const r=el('div','row');r.append(...b);return r};
 const inCh=k=>QUIZ.filter(q=>q.c===k),keys=[...new Set(QUIZ.map(q=>q.c))],calcs=[...new Set(CALC.map(q=>q.c))];
-function chips(){chs.hidden=mode==='mix';if(mode==='mix')return;
+function chips(){chs.hidden=mode==='mix'||mode==='miss';if(chs.hidden)return;
   chs.innerHTML=(mode==='calc'?`<button data-c="">全部</button>`:'')+(mode==='calc'?calcs:keys).map(k=>{const r=mode==='ch'&&S.qz[k];return`<button data-c="${k}">${CH[k]}${r?` ${r.s}/${r.n}`:''}</button>`}).join('');
   press(chs,$(`[data-c="${mode==='ch'?ch:only}"]`,chs))}
-function start(){press(kind,$(`[data-k=${mode}]`,kind));chips();if(mode==='calc'){ok=did=0;return calc()}
-  list=mode==='mix'?shuffle(keys.map(k=>shuffle(inCh(k))[0])):shuffle(inCh(ch));i=0;bad=[];ask()}
-function ask(){const q=list[i],o=el('div','opt'),done=(b,t)=>{const yes=t===q.a;$$('button',o).forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(!yes){b.classList.add('no');bad.push(q)}
+function start(){if(mode==='miss'&&!missDue().length)mode='mix';press(kind,$(`[data-k=${mode}]`,kind));chips();missBtn();if(mode==='calc'){ok=did=0;return calc()}
+  list=mode==='mix'?shuffle(keys.map(k=>shuffle(inCh(k))[0])):mode==='miss'?shuffle(missDue()):shuffle(inCh(ch));i=0;bad=[];ask()}
+/* 答錯的隔天再考，之後隔 2、4 天；連對三次就移出 */
+function mark(q,yes){const k=qid(q),r=S.miss[k],t=Date.now();if(!yes)S.miss[k]={l:1,t};else if(r&&r.l<OUT&&wait(r)<=0)S.miss[k]={l:r.l>=3?OUT:r.l+1,t};else return;save();missBtn();me();hello()}
+const missBtn=()=>{const n=missDue().length,b=id('qzMiss');b.textContent=n?`複習錯題 ${n}`:'複習錯題';b.hidden=!n&&mode!=='miss'};
+function ask(){const q=list[i],o=el('div','opt'),done=(b,t)=>{const yes=t===q.a;$$('button',o).forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});mark(q,yes);if(!yes){b.classList.add('no');bad.push(q)}
     const e=el('div','ex'),n=btn(i<list.length-1?'下一題':'看結果',()=>{i++;i<list.length?ask():end()});e.append(el('p','',(yes?'答對了。':'正確答案是「'+q.a+'」。')+q.e),n);box.append(e);e.setAttribute('role','status');n.focus({preventScroll:true})};
   shuffle([q.a,...q.w]).forEach(t=>{const b=el('button','',t);b.onclick=()=>done(b,t);o.append(b)});
   box.replaceChildren(el('div','ref',`第 ${i+1}／${list.length} 題，出自「${CH[q.c]}」`),el('p','q',q.q),o)}
-function end(){const n=list.length,s=n-bad.length,t=Date.now();
-  if(mode==='mix'){if(!S.best||s/n>S.best.s/(S.best.n||12))S.best={s,n,t}}else{const o=S.qz[ch];if(!o||s/n>=o.s/o.n)S.qz[ch]={s,n,t}}save();chips();
-  const r=[el('div','score',`${s}/${n}`),el('p','',s===n?'全部答對。':'答錯的題目，回對應的章節再看一次：')];
+function end(){const n=list.length,s=n-bad.length,t=Date.now(),gone=list.filter(q=>S.miss[qid(q)]?.l===OUT).length;
+  if(mode==='mix'){if(!S.best||s/n>S.best.s/(S.best.n||12))S.best={s,n,t}}else if(mode==='ch'){const o=S.qz[ch];if(!o||s/n>=o.s/o.n)S.qz[ch]={s,n,t}}save();chips();me();
+  const r=[el('div','score',`${s}/${n}`),el('p','',s===n?'全部答對。'+(mode!=='miss'?'':(gone<n?`${n-gone} 題過幾天再考一次。`:'')+(gone?`${gone} 題連對三次，之後不再考。`:'')):'答錯的記下來了，明天會再考。先回對應的章節看一次：')];
   if(bad.length){const u=el('ul','wrong');bad.forEach(q=>{const l=el('li'),k=el('a','',CH[q.c]);k.href='#'+q.c;l.append(k,'：'+q.q);u.append(l)});r.push(u)}
   if(mode==='mix'){r.push(el('p','ref',`最好成績 ${S.best.s}／${S.best.n||12}`),row(btn('換一組題目',start)))}
+  else if(mode==='miss')r.push(row(btn('做一組混合題',()=>{mode='mix';start()})));
   else{const nx=keys[(keys.indexOf(ch)+1)%keys.length],b=[btn('再做一次',start)];if(calcs.includes(ch))b.push(btn('這章的計算題',()=>{mode='calc';only=ch;start()},1));b.push(btn(`下一章：${CH[nx]}`,()=>{ch=nx;start()},1));r.push(row(...b))}
   box.replaceChildren(...r)}
 /* 計算題：數字隨機，誤差 2% 以內算對 */
@@ -446,7 +472,34 @@ function calc(same){const pool=CALC.filter(x=>!only||x.c===only),t=same?last:(sh
 kind.onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;start()}};
 chs.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode==='ch')ch=b.dataset.c;else only=b.dataset.c;start()};
 $$('[data-qz]').forEach(b=>b.onclick=()=>{mode='ch';ch=b.dataset.qz;start();id('quiz').scrollIntoView({behavior:calm?'auto':'smooth'})});
+openMiss=()=>{mode='miss';start();id('quiz').scrollIntoView()};id('fcMiss').onclick=openMiss;refresh.push(()=>{chips();missBtn()});
 start();
 }
+/* ================= 進度：一覽、匯出、匯入、接著上次讀 ================= */
+function me(){const d=READ.filter(k=>S.done[k]?.v).length,c=WORDS.filter(w=>S.cards[w[0]]?.l>0).length,m=missAll().length,t=S.saved&&new Date(S.saved);
+  id('meL').innerHTML=[['讀完的章節',d,`／${READ.length}`],['記得的單字',c,`／${WORDS.length}`],['混合測驗最好成績',S.best?S.best.s:'–',S.best?`／${S.best.n||12}`:'還沒做過'],['還在複習的錯題',m,'題'],['上次匯出',t?`${t.getMonth()+1}/${t.getDate()}`:'–',t?'':'還沒匯出過']].map(([a,v,u])=>`<div><dt>${a}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}
+function hello(){const box=id('again');if(!box)return;const b=[],mk=(t,f,go)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;if(go)x.className='go';b.push(x)},open=READ.filter(k=>!S.done[k]?.v);
+  let a=S.at&&READ.includes(S.at.k)?S.at:null;if(a&&S.done[a.k]?.v){const k=open.find(k=>READ.indexOf(k)>READ.indexOf(a.k))||open[0];a=k?{k,h:''}:null}
+  if(a)mk(`接著讀：${CH[a.k]}`,()=>{const x=a.h&&parts(a.k).flatMap(s=>$$('h2,h3',s)).find(x=>x.textContent===a.h);(x||id(a.k)).scrollIntoView()},1);
+  const c=cardsDue().length,m=missDue().length;if(c+m)mk(`今天複習 ${c+m} 個`,()=>c?id('words').scrollIntoView():openMiss(),!a);
+  box.replaceChildren(...b);box.hidden=!b.length;box.parentElement.classList.toggle('back',!!b.length)}
+{
+const msg=t=>{id('meM').textContent=t},num=(v,a,b)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):null;
+id('meS').hidden=!/Version\/.+Safari/.test(navigator.userAgent)||/Android/.test(navigator.userAgent); // 只有 Safari 要提醒；從主畫面圖示打開時沒有這串字
+id('expB').onclick=async()=>{const d=new Date().toLocaleDateString('sv'),name=`人體規格書進度_${d}.json`,f=new File([JSON.stringify({app:'biomedical-engineering',v:1,date:d,data:S})],name,{type:'application/json'}),done=()=>{S.saved=Date.now();save();me();msg('已匯出。到另一台裝置打開這一頁，按「匯入紀錄」選這個檔案。')};
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return done()}catch(e){if(e.name==='AbortError')return}} // 手機開分享選單：存到檔案、傳到 LINE
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done()};
+/* 匯入：每一筆比作答時間，新的留下來 */
+function merge(o){const now=Date.now(),T=v=>num(v?.t,0,now)??0,map=(k,f)=>{if(o[k]&&typeof o[k]==='object')for(const[n,v]of Object.entries(o[k])){if(n==='__proto__'||n.length>80||!v||typeof v!=='object')continue;const x=f(v);if(x&&(!S[k][n]||x.t>S[k][n].t))S[k][n]=x}};
+  map('done',v=>({v:v.v?1:0,t:T(v)}));const lv=v=>{const l=num(v.l,0,OUT);return l===null?null:{l:Math.round(l),t:T(v)}};map('cards',lv);map('miss',lv);map('qz',v=>{const s=num(v.s,0,99),n=num(v.n,1,99);return s===null||n===null?null:{s,n,t:T(v)}});
+  const b=o.best,s=num(b?.s,0,12),n=num(b?.n??12,1,12);if(s!==null&&n&&(!S.best||s/n>S.best.s/(S.best.n||12)))S.best={s,n,t:T(b)};
+  if(o.at&&READ.includes(o.at.k)&&(!S.at||T(o.at)>S.at.t))S.at={k:o.at.k,h:String(o.at.h||'').slice(0,60),t:T(o.at)};
+  const f=o.fresh;if(f&&f.d===today().d)S.fresh.n=Math.max(S.fresh.n,num(f.n,0,99)??0)}
+id('impB').onclick=()=>id('impF').click();
+id('impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j?.app!=='biomedical-engineering'||!j.data||typeof j.data!=='object')throw 0;merge(j.data);save();paint();card.last=[];nextCard();refresh.forEach(f=>f());hello();msg('匯入完成，和這台原有的紀錄合併了。')}catch{msg('這個檔案不是從這裡匯出的紀錄，沒有匯入任何東西。')}};
+}
+nextCard();
 paint();
+/* 分頁開著過夜，回來時換成新的一天 */
+let shown=day(Date.now());document.addEventListener('visibilitychange',()=>{const d=day(Date.now());if(document.hidden||d===shown)return;shown=d;nextCard();refresh.forEach(f=>f());hello()});
 }

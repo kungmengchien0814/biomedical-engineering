@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人體規格書｜醫學工程互動教材</title>
+<meta name="description" content="寫給工程背景、準備念醫工所的人：可以旋轉、點選的 3D 人體，加上心臟、神經、關節受力、植入物材料、血流的互動模型，還有醫學英文字卡和自測題。">
+<link rel="canonical" href="https://kungmengchien.uk/biomedical-engineering/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="人體規格書｜醫學工程互動教材">
+<meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、關節受力、植入物材料、血流，都可以自己動手調。">
+<meta property="og:url" content="https://kungmengchien.uk/biomedical-engineering/">
+<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261225">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b4f5e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a3b47" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/font.css?v=20261225">
+<style>
+/* 設計規則：深青色區塊＝可以動手操作；白底＝閱讀。象牙白＝骨頭與選取狀態，珊瑚紅＝力、血、重點。 */
+:root{--t:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light dark;
+--bg:light-dark(#fff,#071a20);--ink:light-dark(#0f262c,#e4eeee);--ink2:light-dark(#4b6168,#9fb5b9);--line:light-dark(#c9d5d7,#22414a);
+--field:light-dark(#0b4f5e,#0a3b47);--deep:light-dark(#073c48,#052a34);--on:#f7f4ec;--on2:#b9d4d8;--rule:rgba(255,255,255,.26);
+--bone:#f6ead0;--coral:#ffa195;--red:light-dark(#b81f2a,#ff8d84);--cy:#8fcbd4;--dark:#08333d;
+--d:"Lubri","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(44px,7vw,84px) max(20px,calc((100% - 1140px)/2))}
+.field{background:var(--field);color:var(--on)}
+h1,h2,h3{font-family:var(--d);font-weight:400;font-synthesis:none;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+h2{font-size:clamp(33px,8.6vw,52px);line-height:1.14;margin-bottom:18px}
+h3{font-size:clamp(25px,6.4vw,32px);line-height:1.22;margin:0 0 12px}
+p{margin:0 0 1em;max-width:37em}p:last-child{margin-bottom:0}
+sub{font-size:.72em;line-height:0}a{color:var(--red);text-underline-offset:3px}.field a{color:var(--coral)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 15px;border:1.5px solid rgba(255,255,255,.45);border-radius:4px;background:none;cursor:pointer;line-height:1.2}
+button[aria-pressed=true],button.go{background:var(--bone);border-color:var(--bone);color:var(--dark)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template:"say" "stage" "desk"/minmax(0,1fr);background:radial-gradient(120% 60% at 58% 42%,light-dark(#12687a,#0e5060),var(--field) 70%);overflow:clip}
+.say{grid-area:say;padding:26px 20px 0;position:relative;z-index:2}
+h1{font-size:clamp(50px,14.6vw,104px);line-height:1}
+.say p{margin-top:12px;color:var(--on);max-width:21em;line-height:1.65}
+.stage{grid-area:stage;position:relative;height:min(122vw,560px);margin-top:-6px}
+.stage img,.stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage img{object-fit:contain;object-position:50% 50%;transition:opacity .35s}
+.stage canvas{-webkit-mask:linear-gradient(transparent,#000 18px);mask:linear-gradient(transparent,#000 18px);touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .35s}
+.live .stage canvas{opacity:1}.live .stage img{opacity:0}
+.stage svg{pointer-events:none;overflow:visible}
+.stage svg text{font:500 15px/1 var(--t);fill:var(--on)}.stage svg line{stroke:var(--on);stroke-opacity:.75}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:8px}
+.zoom button{width:44px;padding:0;font-size:23px;background:color-mix(in srgb,var(--deep) 72%,transparent)}
+.desk{grid-area:desk;background:var(--deep);padding:14px 20px 22px;position:relative;z-index:2;display:grid;gap:16px}
+#askTag{position:absolute;left:14px;top:8px;background:var(--bone);color:var(--dark);border-radius:4px;padding:6px 13px 7px;font:700 19px/1.35 var(--t)}#askTag[hidden]{display:none}#askTag span{font-weight:400;font-size:15px;margin-left:7px}
+.card{min-height:158px}
+.card .d{font:700 27px/1.25 var(--t)}
+.card .en{color:var(--on2);margin:3px 0 8px;line-height:1.4}
+.card p{line-height:1.65;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row+.row{margin-top:8px}
+.row select{min-height:44px;flex:1 1 104px;max-width:230px;border:1.5px solid rgba(255,255,255,.45);border-radius:4px;background:var(--deep);color:var(--on);padding:0 10px;font-size:16px}
+.card .row{margin:2px 0 0}
+.tiny{font-size:14px;line-height:1.6;color:var(--on2);margin:14px 0 0}
+@media(min-width:900px){
+.hero{grid-template:"say stage" auto "desk stage" 1fr/minmax(0,43%) minmax(0,1fr);min-height:min(92vh,820px)}
+.say{padding:clamp(40px,6vw,76px) 0 0 max(28px,calc((100vw - 1140px)/2))}
+.say p{font-size:19px;margin-top:18px}
+.stage{height:auto;min-height:640px;margin:0}
+.card{order:-1}.stage canvas{-webkit-mask:linear-gradient(90deg,transparent,#000 90px);mask:linear-gradient(90deg,transparent,#000 90px)}
+.desk{background:none;padding:34px 0 40px max(28px,calc((100vw - 1140px)/2));align-self:end}
+.card .d{font-size:34px}}
+</style>
+<header id="top" class="field hero">
+  <div class="say">
+    <h1>人體規格書</h1>
+    <p>把人體當成一台機器來讀。寫給工程背景、準備念醫工所的你。</p>
+  </div>
+  <div class="stage" id="stage">
+    <img id="poster" src="img/poster.webp" alt="人體模型，畫面左半是肌肉，右半是骨骼">
+    <canvas id="cv" role="img" aria-label="可以旋轉的 3D 人體模型。也可以用下方的「找部位」選單操作。"></canvas>
+    <svg id="lab" aria-hidden="true"></svg>
+    <div id="askTag" hidden></div>
+    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button></div>
+  </div>
+  <div class="desk">
+    <div class="tools">
+      <div class="row" id="views"><button data-v="full">全身</button><button data-v="up" aria-pressed="true">上半身</button><button data-v="low">下半身</button><button data-v="flip">背面</button></div>
+      <div class="row"><button id="tMus" aria-pressed="true">肌肉</button><button id="tHeart" aria-pressed="false">心臟</button><button id="ask">考我</button><select id="find" aria-label="找部位"><option value="">找部位</option></select></div>
+    </div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="d" id="cName">點一塊骨頭或肌肉</div>
+      <div class="en" id="cEn">左右拖曳旋轉，兩指縮放</div>
+      <p id="cNote">模型的右半身留著主要肌肉，左半身只有骨骼。點下去會看到名稱，以及它在力學上做什麼。</p>
+      <div class="row" id="cAct" hidden></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.toc{background:var(--dark);color:var(--on);display:flex;overflow-x:auto;padding:0 max(8px,calc((100% - 1160px)/2));scrollbar-width:none}
+.toc a{flex:none;display:grid;gap:3px;padding:13px 13px 11px;color:inherit;text-decoration:none;line-height:1.1}
+.toc b{font:400 22px/1 var(--d)}.toc span{font-size:13px;color:var(--on2)}
+.toc a.done b::after{content:" ✓";color:var(--coral);font-family:system-ui,sans-serif;font-size:17px}
+#tocBtn[hidden]{display:none}#tocBtn{position:fixed;right:14px;bottom:14px;z-index:20;background:var(--dark);color:var(--on);border-color:rgba(255,255,255,.5);box-shadow:0 4px 18px rgba(0,0,0,.32)}
+#sheet{position:fixed;inset:auto 0 0 0;z-index:19;background:var(--dark);color:var(--on);padding:18px 14px 76px;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+#sheet[hidden]{display:none}#sheet a{color:inherit;text-decoration:none;padding:10px 8px;display:grid;gap:3px;line-height:1.15}
+#sheet b{font:400 23px/1 var(--d)}#sheet span{font-size:14px;color:var(--on2)}#sheet a.done b::after{content:" ✓";color:var(--coral);font-family:system-ui,sans-serif;font-size:17px}
+#sheet p{grid-column:1/-1;font-size:14px;color:var(--on2);padding:6px 8px 0;margin:0}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:15}html{scroll-padding-top:78px}#tocBtn,#sheet{display:none!important}}
+/* 各章共用 */
+.two{display:grid;gap:34px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:64px;align-items:start}}
+.spec{margin:0;border-top:2.5px solid var(--ink)}
+.spec div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding:9px 0 7px}
+.spec dt{line-height:1.45}.spec dd{margin:0;font:400 27px/1 var(--d);white-space:nowrap;text-align:right}.spec small{font:15px/1 "Noto Sans TC","PingFang TC",sans-serif;color:var(--ink2);margin-left:4px}
+.end{padding-block:26px 34px}.end .ref{margin-top:0}
+.gl .row{margin-bottom:12px}
+.gl button{border-color:var(--line);min-height:44px;font-size:15px;padding:0 12px}.gl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gl dl{margin:0;display:grid;border-top:1px solid var(--line)}
+.gl dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;line-height:1.5}
+.gl dt,.gl dd{margin:0;border-radius:3px}.gl dd{overflow-wrap:break-word}
+.hz dt,.he dd{color:transparent;background:var(--line);cursor:pointer;user-select:none}
+.hz dt.on,.he dd.on{color:inherit;background:none}
+@media(min-width:760px){.gl dl{grid-template-columns:1fr 1fr;column-gap:48px}}
+.ref{font-size:14.5px;line-height:1.7;color:var(--ink2);margin-top:26px}.ref a{color:inherit}
+.fin{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}.fin button{border-color:var(--ink);font-size:16px}.fin button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 操作面板 */
+.panel{display:grid;gap:26px}
+@media(min-width:900px){.panel{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px 56px;align-items:start}}
+.ctl{display:grid;gap:2px;margin-bottom:12px}.ctl span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.4}
+.ctl output{font:400 25px/1 var(--d);white-space:nowrap}.ctl output small{font:14px/1 "Noto Sans TC","PingFang TC",sans-serif;color:var(--on2);margin-left:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bone) var(--p,50%),rgba(255,255,255,.28) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bone) var(--p,50%),rgba(255,255,255,.28) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--bone);border:0;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--bone);border:0}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:0}
+.out div{border-top:1.5px solid var(--rule);padding-top:9px}.out dt{font-size:15px;line-height:1.35;color:var(--on2)}.out dd{margin:0;font:400 38px/1.08 var(--d)}.out dd small{font:15px/1 "Noto Sans TC","PingFang TC",sans-serif;color:var(--on2);margin-left:5px}
+@media(min-width:560px){.out.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hint{line-height:1.7;color:var(--on)}.note{font-size:14.5px;line-height:1.7;color:var(--on2)}
+svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto Sans TC","PingFang TC",sans-serif;fill:var(--on2)}svg.ch .t{font:400 18px/1 var(--d)}
+</style>
+<nav class="toc" id="toc" aria-label="章節">
+  <a href="#structure"><b>構造</b><span>解剖學</span></a><a href="#heart"><b>心臟</b><span>生理學</span></a><a href="#nerve"><b>神經</b><span>生理學</span></a><a href="#feedback"><b>回授</b><span>生理學</span></a><a href="#force"><b>受力</b><span>生物力學</span></a><a href="#material"><b>材料</b><span>生醫材料</span></a><a href="#flow"><b>血流</b><span>生物流體</span></a><a href="#rules"><b>上市</b><span>醫工概論</span></a><a href="#words"><b>字根</b><span>醫學英文</span></a><a href="#quiz"><b>自測</b><span>十二題</span></a>
+</nav>
+
+<main>
+<!-- ================= 構造 ================= -->
+<style>
+.dir{margin:0;border-top:2.5px solid var(--ink)}
+.dir div{display:grid;grid-template-columns:minmax(0,8.2em) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
+.dir dt b{font:700 18px/1.4 var(--t);display:block}.dir dt span{font-size:14px;line-height:1.35;color:var(--ink2);display:block}.dir dd{margin:0;line-height:1.55;align-self:center}
+.planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:22px}
+.planes figure,.joints figure{margin:0}.planes img{width:100%;height:auto;display:block}
+.planes b,.joints b{font:700 19px/1.4 var(--t);display:block}.planes span,.joints span{display:block;font-size:14.5px;line-height:1.5;color:var(--on2)}.planes em{font-style:normal;display:block;line-height:1.5;margin-top:4px}
+.joints{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px -20px 0;padding:0 20px 10px;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.joints figure{flex:0 0 min(74vw,290px);scroll-snap-align:center;background:var(--deep);border-radius:4px;overflow:clip;padding-bottom:16px}
+.joints img{width:100%;aspect-ratio:1.12;object-fit:cover;display:block}.joints figcaption{padding:12px 16px 0}
+.joints .dof{font:400 40px/1 var(--d);color:var(--bone);float:right;margin:-2px 0 0 10px;text-align:right}.joints .dof small{display:block;font:13px/1.3 "Noto Sans TC","PingFang TC",sans-serif;color:var(--on2)}
+.joints p{margin:8px 0 0;line-height:1.6}
+@media(min-width:900px){.joints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;overflow:visible;margin-inline:0;padding-inline:0}}
+</style>
+<section class="band" id="structure">
+  <div class="two">
+    <div>
+      <h2>先學會講位置</h2>
+      <p>解剖學的第一關是方位。「遠端」「內側」這些詞，指的都是解剖姿勢下的方向：人站直、臉朝前、手掌朝前。</p>
+      <p>左右以病人自己為準。從正面看上面的模型，他的右手在你的左邊。看 X 光片也是這樣，開刀前確認左右側就靠這個習慣。</p>
+      <dl class="spec" style="margin-top:28px">
+        <div><dt>成人骨頭總數</dt><dd>206<small>塊</small></dd></div>
+        <div><dt>中軸骨骼：頭、脊椎、胸廓</dt><dd>80<small>塊</small></dd></div>
+        <div><dt>附肢骨骼：四肢、肩帶、骨盆帶</dt><dd>126<small>塊</small></dd></div>
+        <div><dt>股骨長度，全身最長的骨頭</dt><dd>1/4<small>身高</small></dd></div>
+      </dl>
+    </div>
+    <dl class="dir">
+      <div><dt><b>近端／遠端</b><span>proximal, distal</span></dt><dd>離軀幹近或遠。手肘在手腕的近端。</dd></div>
+      <div><dt><b>內側／外側</b><span>medial, lateral</span></dt><dd>離身體中線近或遠。尺骨在內側，橈骨在外側。</dd></div>
+      <div><dt><b>前／後</b><span>anterior, posterior</span></dt><dd>胸骨在前，脊椎在後。</dd></div>
+      <div><dt><b>上／下</b><span>superior, inferior</span></dt><dd>肋骨在骨盆的上方。</dd></div>
+      <div><dt><b>淺／深</b><span>superficial, deep</span></dt><dd>肱二頭肌較淺，肱肌藏在它下面，較深。</dd></div>
+    </dl>
+  </div>
+</section>
+<section class="band field">
+  <h3>三個切面就是三視圖</h3>
+  <p>工程圖的側視、前視、上視，對應矢狀面、冠狀面、橫切面。人的動作也用切面分類，做步態分析時會一直用到。</p>
+  <div class="planes">
+    <figure><img src="img/p-sagittal.webp" width="420" height="588" loading="lazy" alt="骨骼模型被一片前後方向的直立平面切過"><b>矢狀面</b><span>sagittal，側視圖</span><em>屈曲、伸展，例如走路抬腿</em></figure>
+    <figure><img src="img/p-coronal.webp" width="420" height="588" loading="lazy" alt="骨骼模型被一片左右方向的直立平面切過"><b>冠狀面</b><span>coronal，前視圖</span><em>外展、內收，例如側抬腿</em></figure>
+    <figure><img src="img/p-transverse.webp" width="420" height="588" loading="lazy" alt="骨骼模型在腰部被一片水平面切過"><b>橫切面</b><span>transverse，上視圖</span><em>內旋、外旋，例如轉身</em></figure>
+  </div>
+  <h3 style="margin-top:56px">六種關節，對應你熟的機構</h3>
+  <p>滑液關節依接觸面的形狀分成六種，形狀決定它有幾個自由度。這和設計機構時挑運動副是同一套想法。</p>
+  <div class="joints" tabindex="0" aria-label="六種滑液關節">
+    <figure><img src="img/j-hinge.webp" width="480" height="480" loading="lazy" alt="手肘骨頭與一條水平轉軸"><figcaption><div class="dof">1<small>自由度</small></div><b>鉸鏈關節</b><span>hinge</span><p>手肘：肱骨和尺骨扣在一起，只能彎和伸。像門鉸鏈。</p></figcaption></figure>
+    <figure><img src="img/j-pivot.webp" width="480" height="480" loading="lazy" alt="第一、二頸椎與一條垂直轉軸"><figcaption><div class="dof">1<small>自由度</small></div><b>車軸關節</b><span>pivot</span><p>第一、二頸椎：第一節是一個環，套在第二節的齒突上轉，讓你能搖頭。像軸套裡的轉軸。</p></figcaption></figure>
+    <figure><img src="img/j-condyloid.webp" width="480" height="480" loading="lazy" alt="食指掌指關節與兩條轉軸"><figcaption><div class="dof">2<small>自由度</small></div><b>髁狀關節</b><span>condyloid</span><p>手指根部的掌指關節：能彎伸，也能張開併攏。像萬向接頭。</p></figcaption></figure>
+    <figure><img src="img/j-saddle.webp" width="480" height="480" loading="lazy" alt="拇指根部的鞍狀關節與兩條轉軸"><figcaption><div class="dof">2<small>自由度</small></div><b>鞍狀關節</b><span>saddle</span><p>拇指根部：兩個馬鞍面互相跨坐，拇指才能對到其他手指。</p></figcaption></figure>
+    <figure><img src="img/j-ball.webp" width="480" height="480" loading="lazy" alt="髖關節與三條轉軸"><figcaption><div class="dof">3<small>自由度</small></div><b>球窩關節</b><span>ball-and-socket</span><p>髖和肩：圓球裝在窩裡，三個方向都能轉。像球接頭。</p></figcaption></figure>
+    <figure><img src="img/j-plane.webp" width="480" height="480" loading="lazy" alt="八塊腕骨與小幅滑動的方向"><figcaption><div class="dof">滑<small>多方向小幅</small></div><b>平面關節</b><span>plane</span><p>腕骨之間：平的面互相滑一點點，八塊加起來就有可觀的活動度。</p></figcaption></figure>
+  </div>
+  <p class="note" style="margin-top:18px">真實關節的轉軸會隨角度移動，膝關節最明顯。把關節當成固定軸的運動副，是第一層近似。</p>
+</section>
+<section class="band end">
+  <p class="ref">資料：OpenStax《Anatomy and Physiology》<a href="https://openstax.org/books/anatomy-and-physiology/pages/7-1-divisions-of-the-skeletal-system">7.1 骨骼系統</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/9-4-synovial-joints">9.4 滑液關節</a></p>
+  <div class="fin"><button data-done="structure">這章讀完了</button><button data-gl="structure">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 心臟 ================= -->
+<section class="band field" id="heart">
+  <div class="two" style="align-items:center">
+    <div>
+      <h2>心臟是一台往復式幫浦</h2>
+      <p>左心室的體積一脹一縮，兩個單向閥讓血只往一個方向走。把壓力對體積畫出來，會得到一個封閉的迴圈，和引擎的示功圖是同一種圖，圍起來的面積就是這一下對血做的功。</p>
+      <p>拉下面的滑桿之前先猜一次：只把周邊阻力調高，每一下推出去的血會變多還是變少？</p>
+    </div>
+    <img src="img/heart.webp" width="640" height="640" loading="lazy" alt="心臟與主動脈的模型" style="width:min(100%,380px);height:auto;justify-self:center">
+  </div>
+  <div class="row" id="lvPre" style="margin:26px 0 20px"><button data-p="rest" aria-pressed="true">休息</button><button data-p="run">運動</button><button data-p="htn">阻力變高</button><button data-p="hf">收縮力變差</button></div>
+  <div class="panel">
+    <div>
+      <svg class="ch" id="lvPV" height="320" role="img" aria-label="左心室壓力對體積的迴圈"></svg>
+      <svg class="ch" id="lvT" height="186" role="img" aria-label="一次心跳中左心室壓力與主動脈壓的變化" style="margin-top:14px"></svg>
+      <label class="ctl" style="margin:10px 0 0"><span>一次心跳裡的位置<output id="lvPh">充填期</output></span><input type="range" id="lvBeat" min="0" max="100" value="22"></label>
+      <p class="note" id="lvValve"></p>
+    </div>
+    <div>
+      <dl class="out" id="lvOut"></dl>
+      <p class="hint" id="lvSay" style="margin:18px 0"></p>
+      <label class="ctl"><span>心率<output id="hrO"></output></span><input type="range" id="hr" min="45" max="160" step="1" value="75"></label>
+      <label class="ctl"><span>收縮力 contractility<output id="emO"></output></span><input type="range" id="em" min="0.6" max="4.4" step="0.1" value="2.8"></label>
+      <label class="ctl"><span>周邊阻力 afterload<output id="srO"></output></span><input type="range" id="sr" min="0.4" max="2" step="0.05" value="1"></label>
+      <label class="ctl"><span>回心血量 preload<output id="vtO"></output></span><input type="range" id="vt" min="180" max="345" step="3" value="258"></label>
+    </div>
+  </div>
+  <p class="note" style="margin-top:22px">這是 Simaan 等人的左心集總參數模型：五個狀態變數，兩個二極體當瓣膜，壓力等於隨時間變化的彈性係數乘上體積。參數調到接近課本的休息值。它沒有右心，也沒有神經反射，只能看趨勢，不能拿來判讀真人的數據。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <dl class="spec">
+      <div><dt>舒張末期容積 EDV</dt><dd>120<small>mL</small></dd></div>
+      <div><dt>收縮末期容積 ESV</dt><dd>50<small>mL</small></dd></div>
+      <div><dt>心搏量 SV = EDV − ESV</dt><dd>70<small>mL</small></dd></div>
+      <div><dt>射出分率 EF = SV ÷ EDV</dt><dd>58<small>%</small></dd></div>
+      <div><dt>心率 HR</dt><dd>75<small>bpm</small></dd></div>
+      <div><dt>心輸出量 CO = SV × HR</dt><dd>5.25<small>L/min</small></dd></div>
+    </dl>
+    <div>
+      <h3>三個旋鈕的名字</h3>
+      <p>前負荷是心室收縮前被撐開的程度，對應幫浦的入口壓力。後負荷是射血時要對抗的阻力，對應出口壓力。收縮力是心肌本身的出力能力，跟灌進來多少血無關。</p>
+      <p>在一定範圍內，心室被撐得越開，下一次收縮就越有力。這叫法蘭克－史塔林機制（Frank–Starling），左右心室靠它自動把流量配平。</p>
+    </div>
+  </div>
+  <p class="ref">資料：<a href="https://openstax.org/books/anatomy-and-physiology/pages/19-4-cardiac-physiology">OpenStax 19.4 心臟生理</a>（休息值）、<a href="https://arxiv.org/pdf/2403.00177">arXiv 2403.00177 附錄 A</a>（模型方程式與參數）</p>
+  <div class="fin"><button data-done="heart">這章讀完了</button><button data-gl="heart">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 神經 ================= -->
+<section class="band field" id="nerve">
+  <h2>神經用電壓尖峰傳訊號</h2>
+  <p>細胞膜像一個會漏電的電容，鈉和鉀的離子通道是受電壓控制的可變電阻。膜電位一旦被推過門檻，鈉通道會連鎖打開，電壓衝上去再掉回來，這就是動作電位。</p>
+  <div class="panel" style="margin-top:26px">
+    <svg class="ch" id="hhC" height="300" role="img" aria-label="膜電位隨時間的變化"></svg>
+    <div>
+      <dl class="out" id="hhOut" style="margin-bottom:22px"></dl>
+      <label class="ctl"><span>刺激電流<output id="iaO"></output></span><input type="range" id="ia" min="1" max="30" step="0.5" value="12"></label>
+      <label class="ctl"><span>兩次刺激的間隔<output id="gpO"></output></span><input type="range" id="gp" min="4" max="30" step="0.5" value="18"></label>
+      <p class="hint" id="hhSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:22px">霍奇金－赫胥黎模型（1952），參數來自烏賊的巨大軸突，靜止電位約 −65 mV。人類神經元的課本常用值是 −70 mV。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>你會量到的電</h3>
+      <p>強度超過門檻以後，再大的刺激也只換來差不多高的尖峰，所以神經用發射頻率表示強弱，很像脈波頻率調變。</p>
+      <p>心電圖、肌電圖、腦電圖都是在體表量許多細胞電活動加起來的結果。訊號很小：腦電圖是微伏等級，心電圖約一毫伏，所以醫用電子課會花很多時間在差動放大、共模雜訊和濾波。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>靜止膜電位</dt><dd>−70<small>mV</small></dd></div>
+      <div><dt>門檻</dt><dd>−55<small>mV</small></dd></div>
+      <div><dt>尖峰</dt><dd>+30<small>mV</small></dd></div>
+      <div><dt>去極化靠哪種離子</dt><dd>Na⁺<small>流入</small></dd></div>
+      <div><dt>再極化靠哪種離子</dt><dd>K⁺<small>流出</small></dd></div>
+    </dl>
+  </div>
+  <p class="ref">資料：<a href="https://openstax.org/books/anatomy-and-physiology/pages/12-4-the-action-potential">OpenStax 12.4 動作電位</a>、<a href="https://neuronaldynamics.epfl.ch/online/Ch2.S2.html">Neuronal Dynamics 第 2 章</a>（EPFL，模型方程式）</p>
+  <div class="fin"><button data-done="nerve">這章讀完了</button><button data-gl="nerve">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 回授 ================= -->
+<style>
+.loop{display:grid;gap:0;margin-top:24px;position:relative;padding-left:46px;max-width:560px}
+.loop>div{border:1.5px solid var(--rule);border-radius:4px;padding:11px 15px 12px;background:var(--deep);position:relative}
+.loop>div+div{margin-top:30px}
+.loop>div+div::before{content:"";position:absolute;left:32px;top:-31px;height:29px;border-left:2.5px solid var(--bone)}
+.loop>div+div::after{content:"";position:absolute;left:27px;top:-10px;border:6px solid transparent;border-top:8px solid var(--bone);border-bottom:0}
+.loop span{display:block;font-size:14.5px;color:var(--on2);line-height:1.35}.loop b{font:700 18px/1.45 var(--t);display:block;margin-top:2px}
+.loop i{position:absolute;left:14px;top:34px;bottom:44px;width:32px;border:2.5px solid var(--coral);border-right:0;border-radius:4px 0 0 4px}
+.loop i::after{content:"";position:absolute;right:-3px;top:-8px;border:6.5px solid transparent;border-left:9px solid var(--coral);border-right:0}
+.loop em{font-style:normal;color:var(--coral);display:block;line-height:1.45;margin-top:6px}
+@media(min-width:900px){.loop{max-width:none;padding:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 44px}
+.loop>div{min-height:122px}.loop>div+div{margin-top:0}
+.loop>div+div::before{left:-45px;top:46px;height:0;width:43px;border-left:0;border-top:2.5px solid var(--bone)}
+.loop>div+div::after{left:-10px;top:41px;border:6px solid transparent;border-left:8px solid var(--bone);border-right:0}
+.loop>i{position:relative;inset:auto;grid-row:2;grid-column:1/5;width:auto;height:74px;margin:0 calc(12.5% - 16px);border:2.5px solid var(--coral);border-top:0;border-radius:0 0 4px 4px}
+.loop>i::after{right:auto;left:-7.8px;top:1px;border:6.5px solid transparent;border-bottom:9px solid var(--coral);border-top:0}
+.loop>div.sen{grid-row:2;grid-column:2/4;margin-top:38px;min-height:0;align-self:start}.loop>div.sen::before,.loop>div.sen::after{display:none}}
+</style>
+<section class="band field" id="feedback">
+  <h2>身體到處都是負回授</h2>
+  <p>你在控制課畫過的方塊圖可以直接套上來。生理學把這件事叫做恆定（homeostasis）。選一個迴路，看每個方塊在身體裡是誰。</p>
+  <div class="row" id="lpSel"><button data-l="bp" aria-pressed="true">血壓</button><button data-l="bg">血糖</button><button data-l="bt">體溫</button></div>
+  <div class="loop" id="loop"></div>
+  <p class="hint" id="lpSay" style="margin-top:22px"></p>
+</section>
+<section class="band end">
+  <p class="ref">資料：<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis">OpenStax 1.5 恆定</a></p>
+  <div class="fin"><button data-done="feedback">這章讀完了</button><button data-gl="feedback">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 受力 ================= -->
+<style>
+.arm{position:relative;max-width:720px}.arm img{width:100%;height:auto;display:block}.arm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arm svg text{font:400 20px/1 var(--d);fill:var(--on)}
+.bars{display:grid;gap:11px;margin-top:8px}
+.bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;line-height:1.35}
+.bars i{grid-column:1/-1;height:16px;background:linear-gradient(90deg,var(--coral) var(--w),rgba(255,255,255,.13) 0);border-radius:2px;position:relative}
+.bars i::after{content:"";position:absolute;left:var(--bw);top:-3px;bottom:-3px;border-left:2px solid var(--bone)}
+.bars b{font:400 24px/1 var(--d)}.bars small{font:14px/1 "Noto Sans TC","PingFang TC",sans-serif;color:var(--on2);margin-left:5px}
+</style>
+<section class="band field" id="force">
+  <h2>肌肉出很大的力，換手跑得快</h2>
+  <p>肱二頭肌接在離手肘只有幾公分的地方，手上的東西卻在三十幾公分外。力臂差了快十倍，肌肉就得出快十倍的力；換來的是肌肉縮短一點點，手就移動一大段。</p>
+  <div class="panel" style="margin-top:20px">
+    <div class="arm"><img src="img/arm.webp" width="1120" height="896" loading="lazy" alt="彎成直角的手臂骨骼與肱二頭肌"><svg id="armS" aria-hidden="true"></svg></div>
+    <div>
+      <dl class="out" id="armOut" style="margin-bottom:22px"></dl>
+      <label class="ctl"><span>手上的重量<output id="kgO"></output></span><input type="range" id="kg" min="0" max="10" step="0.5" value="4"></label>
+      <label class="ctl"><span>重量離手肘多遠<output id="r3O"></output></span><input type="range" id="r3" min="18" max="38" step="1" value="38"></label>
+      <label class="ctl"><span>肌腱接在離手肘多遠<output id="r1O"></output></span><input type="range" id="r1" min="3" max="8" step="0.5" value="4"></label>
+      <p class="hint" id="armSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">靜力平衡：肌力 × 肌腱力臂 = 前臂重 × 16 cm + 重物 × 重物力臂。前臂質量取 2.5 kg，上臂垂直、前臂水平。預設值就是 OpenStax 例題 9.4，可以自己算一遍對答案。箭頭長度按比例畫。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>走路時，髖關節承受約 2.4 倍體重</h3>
+  <p>單腳站的時候，體重落在髖關節內側，臀中肌在外側把骨盆拉平。臀中肌的力臂比較短，得出比體重更大的力，兩個力加起來全壓在股骨頭上。人工髖關節就是照這種負載設計和做疲勞測試的。</p>
+  <div class="panel" style="margin-top:18px">
+    <div class="bars" id="hipBars"></div>
+    <div><label class="ctl"><span>體重<output id="bwO"></output></span><input type="range" id="bw" min="40" max="110" step="1" value="60"></label>
+    <p class="note">數字是裝了感測器的人工髖關節在病人身上量到的峰值，單位是體重的倍數。直線標的是 1 倍體重。被絆到那一下可以到 8.7 倍，所以設計載重不能只看平常走路。</p></div>
+  </div>
+</section>
+<section class="band">
+  <div class="two">
+    <div><h3>拿到一個關節，怎麼算受力</h3>
+    <p>先畫自由體圖，把跨過關節的肌肉、重力、地面反作用力都標上。用動作捕捉和測力板量到位置與外力，從腳往上一節一節解牛頓－歐拉方程式，得到每個關節的淨力矩，這叫逆向動力學。</p>
+    <p>接下來會卡住：一個關節有好幾條肌肉，未知數比方程式多。常見的做法是加一個目標函數，例如讓肌肉活化的平方和最小，把它變成最佳化問題。你學過的動力學和最佳化，這裡都會用到。</p></div>
+    <dl class="spec">
+      <div><dt>例題的肱二頭肌力</dt><dd>470<small>N</small></dd></div>
+      <div><dt>例題的手肘關節力</dt><dd>407<small>N</small></dd></div>
+      <div><dt>走路的髖關節峰值</dt><dd>2.4<small>倍體重</small></dd></div>
+      <div><dt>上樓、下樓</dt><dd>2.5、2.6<small>倍體重</small></dd></div>
+      <div><dt>絆到</dt><dd>8.7<small>倍體重</small></dd></div>
+    </dl>
+  </div>
+  <p class="ref">資料：<a href="https://openstax.org/books/college-physics-2e/pages/9-6-forces-and-torques-in-muscles-and-joints">OpenStax《College Physics 2e》9.6</a>、<a href="https://eprints.soton.ac.uk/348485/">Bergmann 等 2001</a>（體內量測）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5489758/">EFORT Open Reviews 2017 表 1</a>（各動作整理，絆倒的數字來自 Bergmann 2004）</p>
+  <div class="fin"><button data-done="force">這章讀完了</button><button data-gl="force">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 材料 ================= -->
+<style>
+.mods{position:relative;margin-top:8px}
+.mods div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline;padding:7px 0 9px;line-height:1.3;position:relative}
+.mods b{font:700 17px/1.3 var(--t)}.mods span+b{font:400 23px/1.1 var(--d)}.mods span{font-size:14.5px;color:var(--ink2)}
+.mods i{grid-column:1/-1;height:14px;position:relative;background:light-dark(#eaf0f1,#12313a);border-radius:2px;overflow:clip}
+.mods i::before{content:"";position:absolute;inset:0 auto 0 var(--a);width:var(--z);min-width:7px;background:var(--c,var(--field));border-radius:2px}
+.mods i::after{content:"";position:absolute;top:0;bottom:0;left:var(--l0);width:var(--l1);background:light-dark(rgba(184,31,42,.2),rgba(255,141,132,.26));border-inline:1.5px solid var(--red)}
+.axis{position:relative;height:22px;font-size:14px;color:var(--ink2);line-height:1.3}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.eps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}.eps li{border:1.5px dashed rgba(255,255,255,.3);border-radius:4px;padding:5px 11px;line-height:1.45;color:var(--on2)}.eps li.on{background:var(--bone);border:1.5px solid var(--bone);color:var(--dark)}
+.pick{display:grid;gap:10px}.pick select{width:100%;min-height:48px;border:1.5px solid rgba(255,255,255,.45);border-radius:4px;background:var(--deep);color:var(--on);padding:0 10px;font-size:16px}
+.pick label{display:grid;gap:4px}
+@media(min-width:760px){.pick{grid-template-columns:1.4fr 1fr;max-width:760px}}
+</style>
+<section class="band" id="material">
+  <div class="two">
+    <div>
+      <h2>植入物太硬，骨頭會變弱</h2>
+      <p>骨頭會照著受到的應力重塑：常受力的地方長厚，沒受力的地方流失。這叫沃爾夫定律（Wolff’s law），躺床和太空任務都會讓骨量下降。</p>
+      <p>金屬柄比骨頭硬好幾倍，兩者並排受壓時，大部分的力走金屬，旁邊的骨頭閒著就慢慢變薄，植入物因此鬆動。這個現象叫應力遮蔽（stress shielding）。</p>
+      <p>圖裡比的是彈性模數，也就是材料的剛性。紅色直帶是皮質骨的範圍，越靠近它的材料，跟骨頭分工越平均。</p>
+    </div>
+    <div><div class="mods" id="mods"></div><div class="axis"><span style="left:0">0.01</span><span style="left:20%">0.1</span><span style="left:40%">1</span><span style="left:60%">10</span><span style="left:80%">100</span><span style="left:100%">1000</span></div><p class="ref" style="margin-top:4px">單位 GPa，對數刻度：每一格差十倍。</p></div>
+  </div>
+</section>
+<section class="band field">
+  <h3>換一支柄，看骨頭分到多少力</h3>
+  <div class="panel" style="margin-top:8px">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:14px;align-items:center"><img src="img/hip.webp" width="728" height="896" loading="lazy" alt="人工髖關節：股骨髓腔裡的金屬柄、球頭、襯墊與髖臼杯" style="width:100%;height:auto"><svg class="ch" id="shS" height="190" role="img" aria-label="股骨中段橫切面：外圈是骨頭，中間是金屬柄"></svg></div>
+    <div>
+      <div class="row" id="shSel"><button data-m="Ti">鈦合金</button><button data-m="CoCr" aria-pressed="true">鈷鉻</button><button data-m="PEEK">PEEK</button></div>
+      <dl class="out" id="shOut" style="margin:18px 0"></dl>
+      <label class="ctl"><span>柄的直徑<output id="dsO"></output></span><input type="range" id="ds" min="9" max="19" step="0.5" value="14"></label>
+      <p class="hint" id="shSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">把骨頭和柄當成兩根並聯的彈簧，只算軸向壓縮，假設完全黏合：骨頭分到的比例 = E<sub>骨</sub>A<sub>骨</sub> ÷ (E<sub>骨</sub>A<sub>骨</sub> + E<sub>柄</sub>A<sub>柄</sub>)。骨頭外徑取 28 mm，E<sub>骨</sub> 取 20 GPa。實際上還有彎曲、扭轉和介面滑動，要用有限元素分析。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>放進身體前要評估哪些項目</h3>
+  <p>碰到人體的材料要做生物相容性評估，依據是 ISO 10993-1。要考慮哪些項目，取決於碰哪裡、碰多久。列出來的是評估時要考慮的項目，有些可以用材料既有的資料說明，不一定每項都重做實驗。</p>
+  <div class="pick" style="margin-top:14px"><label>碰哪裡<select id="bcW"></select></label><label>碰多久<select id="bcT"><option value="0">24 小時以內</option><option value="1">超過 24 小時，到 30 天</option><option value="2" selected>超過 30 天</option></select></label></div>
+  <ul class="eps" id="bcL"></ul>
+  <p class="hint" id="bcSay" style="margin-top:16px"></p>
+</section>
+<section class="band">
+  <div class="two">
+    <div><h3>常見的四類材料</h3>
+    <p>金屬強度高、耐疲勞，用在要承重的柄、骨板、骨釘。陶瓷硬而耐磨，適合做球頭，但怕衝擊。高分子軟、好加工，超高分子量聚乙烯是關節襯墊的主力，磨下來的碎屑會引起發炎，讓骨頭溶解。複合材料想拿到接近骨頭的剛性，例如碳纖維強化 PEEK。</p>
+    <p>骨水泥（PMMA）雖然叫水泥，功能比較像填縫的灌漿料：它把柄和骨頭之間的空隙填滿，靠咬合傳力，本身黏性不強。</p></div>
+    <div><h3>看論文時會遇到</h3>
+    <p>多孔鈦、晶格結構和低模數的 β 型鈦合金，都是為了把整體剛性往骨頭拉近。積層製造讓孔洞大小可以設計，骨頭還能長進去，這是目前骨科植入物很熱的方向。</p></div>
+  </div>
+  <p class="ref">資料：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812334/">Bioactive Materials 2019 表 1</a>（金屬與皮質骨）、<a href="https://www.mdpi.com/2504-477X/4/4/191">J. Compos. Sci. 2020, 4, 191</a>（高分子）、<a href="https://ame.nd.edu/research-legacy/faculty-research-labs/rroeder/publications/publication-pdf/2008%20JOM%20Roeder.pdf">Roeder 等 2008</a>（海綿骨）、<a href="https://www.fda.gov/medical-devices/biocompatibility-assessment-resource-center/biocompatibility-evaluation-endpoints-device-category">美國 FDA 生物相容性評估項目</a></p>
+  <div class="fin"><button data-done="material">這章讀完了</button><button data-gl="material">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 血流 ================= -->
+<section class="band field" id="flow">
+  <h2>血管細一半，流量剩十六分之一</h2>
+  <p>細長直管裡的層流，流量跟半徑的四次方成正比。小動脈只要稍微收縮，那個器官分到的血就差很多，身體調血壓主要就靠它們。</p>
+  <div class="panel" style="margin-top:22px">
+    <svg class="ch" id="stS" height="210" role="img" aria-label="變窄的血管"></svg>
+    <div>
+      <label class="ctl"><span>直徑減少<output id="stO"></output></span><input type="range" id="st" min="0" max="80" step="1" value="50"></label>
+      <dl class="out" id="stOut" style="margin-top:8px"></dl>
+      <p class="hint" id="stSay" style="margin-top:18px"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">泊肅葉定律：R = 8ηL ÷ πr⁴。這裡假設整段血管都變細、層流、黏度固定。真正的狹窄只有一小段，還有入口損失和紊流，所以心導管室會直接量狹窄前後的壓力比，叫血流儲備分數（FFR）。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div><h3>層流還是紊流，看雷諾數</h3>
+    <p>雷諾數是慣性力和黏滯力的比，Re = ρvD ÷ μ。圓管大約到 2000 開始不穩。平常的血流幾乎都是層流，近端主動脈已經接近邊界，加上每一跳都在加速減速，瓣膜狹窄時就容易出現紊流，聽診器聽到的雜音就是它。</p>
+    <p>血液也不是單純的牛頓流體。剪切率低的時候紅血球會聚集，黏度上升。算大血管常把黏度當常數，算微血管或血栓就不行。</p></div>
+    <dl class="spec">
+      <div><dt>近端主動脈的雷諾數</dt><dd>1500</dd></div>
+      <div><dt>股動脈的雷諾數</dt><dd>180</dd></div>
+      <div><dt>圓管轉成紊流</dt><dd>≈ 2000</dd></div>
+      <div><dt>半徑剩 1/4 時的阻力</dt><dd>256<small>倍</small></dd></div>
+    </dl>
+  </div>
+  <p class="ref">資料：<a href="https://www.vhlab.umn.edu/atlas/physiology-tutorial/blood-flow.shtml">明尼蘇達大學心臟圖譜</a>（泊肅葉定律）、<a href="https://www.andrew.cmu.edu/course/_42-101.jalang/CourseNotes/Intro%20BME%20S05%20notes%20topic%208.pdf">卡內基美隆大學醫工導論講義 8</a>（雷諾數）</p>
+  <div class="fin"><button data-done="flow">這章讀完了</button><button data-gl="flow">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 上市 ================= -->
+<style>
+.steps{list-style:none;margin:22px 0 0;padding:0;counter-reset:s;display:grid}
+.steps li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;padding:14px 0;border-top:1px solid var(--line);line-height:1.6}
+.steps li::before{content:counter(s);font:400 44px/1 var(--d);color:var(--red)}
+.steps b{font:400 25px/1.2 var(--d);display:block}
+@media(min-width:760px){.steps{grid-template-columns:1fr 1fr;column-gap:56px}}
+.cls{display:grid;gap:14px;margin-top:20px}.cls div{background:var(--deep);border-radius:4px;padding:18px 18px 20px}.cls b{font:400 32px/1.1 var(--d);display:block;margin-bottom:6px}.cls p{line-height:1.65}
+@media(min-width:760px){.cls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule);margin-top:26px;padding:4px 0}summary{cursor:pointer;min-height:48px;padding:10px 0;line-height:1.6}details p{padding-bottom:12px}
+</style>
+<section class="band" id="rules">
+  <h2>做出來之後，還要能合法用在人身上</h2>
+  <p>醫學工程概論除了介紹各個領域，也會帶你走一遍醫材從想法到上市的流程。跟一般產品最大的差別是，每一步都要留下能讓審查員追查的紀錄。</p>
+  <ol class="steps">
+    <li><div><b>臨床需求</b>到病房或手術室看流程，找出真的痛點，寫成一句可以驗證的需求。</div></li>
+    <li><div><b>設計輸入</b>把需求翻成有數字的規格：承重多少、用多久、誰來用。</div></li>
+    <li><div><b>原型與風險分析</b>邊做邊問：哪裡可能傷到人？機率和嚴重度各多少？怎麼降低？</div></li>
+    <li><div><b>驗證 verification</b>證明產品符合規格。例如疲勞測試做完沒有斷。</div></li>
+    <li><div><b>確認 validation</b>證明它解決了使用者的問題。例如醫師用原型真的能更快完成手術。</div></li>
+    <li><div><b>查驗登記與上市後監測</b>送件審查，取得許可。賣出去以後還要追蹤不良事件。</div></li>
+  </ol>
+</section>
+<section class="band field">
+  <h3>台灣把醫療器材分成三級</h3>
+  <p>分級看風險，等級越高，審查要的證據越多。主管機關是衛福部食藥署。</p>
+  <div class="cls">
+    <div><b>第一等級</b><p>低風險。例如由旁人協助操作的爬梯機，2014 年從第二等級調降到這裡。</p></div>
+    <div><b>第二等級</b><p>中風險。血管支架有一部分在這一級，要看裝在哪一條血管。</p></div>
+    <div><b>第三等級</b><p>高風險。其他的血管支架在這一級。以器材作用為主的含藥醫材，原則上也是。</p></div>
+  </div>
+  <details id="ruleQ"><summary>想一下：你做了一塊塗抗生素的骨板，主要功能是固定骨折，原則上是第幾等級？</summary><p>第三等級。《醫療器材分類分級管理辦法》第 3 條規定，以醫療器材作用為主的含藥醫療器材，除附表另有規定外，以第三等級定之。同一產品符合兩個以上等級時，取風險較高的那一級。</p></details>
+</section>
+<section class="band">
+  <h3>實驗室和公司裡常聽到的標準</h3>
+  <dl class="spec" style="max-width:760px">
+    <div><dt>品質管理系統</dt><dd>ISO 13485</dd></div>
+    <div><dt>風險管理</dt><dd>ISO 14971</dd></div>
+    <div><dt>生物相容性評估</dt><dd>ISO 10993</dd></div>
+    <div><dt>醫用電氣設備安全</dt><dd>IEC 60601-1</dd></div>
+    <div><dt>醫材軟體生命週期</dt><dd>IEC 62304</dd></div>
+    <div><dt>可用性工程</dt><dd>IEC 62366-1</dd></div>
+  </dl>
+  <p class="ref">資料：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=L0030120">醫療器材分類分級管理辦法</a>（全國法規資料庫）、<a href="https://mohw.gov.tw/cp-16-84147-1.html">衛福部：血管支架</a>、<a href="https://mohw.gov.tw/cp-16-21480-1.html">衛福部：爬梯機改列第一等級</a></p>
+  <div class="fin"><button data-done="rules">這章讀完了</button><button data-gl="rules">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 字根 ================= -->
+<style>
+.fc{background:var(--deep);border-radius:4px;padding:24px 20px 20px;max-width:680px;margin-top:20px}
+.fc .w{font:400 clamp(38px,10.6vw,62px)/1.1 var(--d);overflow-wrap:anywhere}
+.fc .seg{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;margin:16px 0 10px}
+.fc .seg div{border-top:3px solid var(--coral);padding-top:6px;min-width:64px;line-height:1.35}.fc .seg b{font:400 23px/1.1 var(--d);display:block}.fc .seg span{font-size:15px;color:var(--on2)}
+.fc .zh{font:700 21px/1.45 var(--t);min-height:1.45em;margin-bottom:18px}.fc .zh.q{font-weight:400;font-size:17px;color:var(--on2)}
+.meter{height:8px;background:rgba(255,255,255,.18);border-radius:2px;margin:20px 0 8px;max-width:680px}.meter i{display:block;height:100%;background:var(--bone);border-radius:2px;width:var(--w,0)}
+</style>
+<section class="band field" id="words">
+  <h2>醫學英文可以拆開來背</h2>
+  <p>醫學單字多半由字首、字根、字尾組成，拆得開就猜得到意思。osteo 是骨，arthr 是關節，itis 是發炎，合起來 osteoarthritis 就是骨關節炎。</p>
+  <div class="fc">
+    <div class="w" id="fcW" lang="en"></div>
+    <div class="seg" id="fcS"></div>
+    <div class="zh" id="fcZ"></div>
+    <div class="row" id="fcB"><button class="go" id="fcShow">拆開看答案</button><button id="fcNo" hidden>再看一次</button><button class="go" id="fcYes" hidden>記得了</button></div>
+  </div>
+  <div class="meter"><i id="fcM"></i></div>
+  <p class="note" id="fcN"></p>
+</section>
+
+<section class="band" id="vocab">
+  <h3>各章的英文詞彙</h3>
+  <p>選一章，遮住一邊考自己，點一下遮住的格子就會打開。</p>
+  <div class="gl" style="margin-top:18px"><div class="row" id="glSel"></div><div class="row" id="glHide"><button data-h="hz">遮中文</button><button data-h="he">遮英文</button></div><dl id="glList"></dl></div>
+</section>
+
+<!-- ================= 自測 ================= -->
+<style>
+.qz{max-width:720px}.qz .q{font-size:20px;line-height:1.65;margin:6px 0 18px}.opt{display:grid;gap:10px}
+.opt button{text-align:left;border-color:var(--ink2);padding:11px 15px;line-height:1.5;color:var(--ink);background:none;opacity:1}
+.opt button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}.opt button.no{border:2px solid var(--red);color:var(--red);text-decoration:line-through}
+.qz .ex{margin-top:18px;border-top:2.5px solid var(--ink);padding-top:12px}.qz .nx{margin-top:16px;border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.score{font:400 clamp(70px,20vw,120px)/1 var(--d);color:var(--red)}.wrong{padding-left:1.2em;margin:8px 0 20px}.wrong li{margin:6px 0}
+</style>
+<section class="band" id="quiz">
+  <h2>十二題，看看記得多少</h2>
+  <div class="qz" id="qz"></div>
+</section>
+
+<section class="band field" id="sources">
+  <div class="two">
+    <div><h3>這份規格書怎麼來的</h3>
+    <p>單元對著成大醫工碩士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/453712520.pdf">甲乙組必修</a>排：醫學工程概論、生理學、解剖學。受力、材料、血流三章參考系上博士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/528117218.pdf">資格考甲組科目</a>挑的。這是自學用的整理，不是系上的官方教材。</p>
+    <p>數字的出處寫在每章最後。模型都做了簡化，適用範圍寫在圖的下面。內容供學習，不能當醫療建議。</p></div>
+    <div><h3>想讀更多，都免費</h3>
+    <p><a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax《Anatomy and Physiology 2e》</a>：生理和解剖的英文課本，整本可以下載。<br><a href="https://neuronaldynamics.epfl.ch/online/index.html">Neuronal Dynamics</a>：EPFL 的神經建模課本，有方程式和習題。<br><a href="https://orthoload.com/">OrthoLoad</a>：體內量到的關節受力資料庫。</p></div>
+  </div>
+  <p class="note" style="margin-top:30px">3D 模型：BodyParts3D, © The Database Center for Life Science licensed under <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">CC Attribution 4.0 International</a>。檔案取自 <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D">GitHub 鏡像</a>，鏡像標示 <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 日本</a>，所以改過的模型也用同樣條件分享。本頁簡化了網格、合併部位、依厚度上了肌腱的顏色，並移除腹外斜肌前方的腱膜，才看得到腹直肌。手臂彎曲和人工髖關節的圖是用同一份骨骼另外擺的示意圖。標題字型：WDXL Lubrifont TC 與 Barlow Condensed（SIL OFL 1.1）。</p>
+  <p class="note">讀到哪裡、背了哪些字，只存在這個瀏覽器裡，不會上傳。</p>
+</section>
+</main>
+
+<nav id="sheet" hidden aria-label="章節目錄"></nav>
+<button id="tocBtn" hidden aria-expanded="false" aria-controls="sheet">目錄</button>
+<script src="js/viewer.js?v=20261225"></script>
+<script src="js/data.js?v=20261225"></script>
+<script src="js/app.js?v=20261225"></script>
+</body>
+</html>

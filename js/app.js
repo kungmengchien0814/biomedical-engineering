@@ -18,12 +18,20 @@ const KEY='biomedical-engineering-v1',S={done:{},cards:{},best:null};
 try{const o=JSON.parse(localStorage.getItem(KEY));for(const k in S)if(o?.[k])S[k]=o[k]}catch{}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 /* 目錄與「讀完了」 */
-const sheet=id('sheet'),tocBtn=id('tocBtn');
+const sheet=id('sheet'),bar=id('bar');
 sheet.innerHTML=id('toc').innerHTML+'<a href="#top"><b>3D 模型</b><span>回到最上面</span></a><p>讀完的章節會打勾。</p>';
-const openToc=v=>{sheet.hidden=!v;tocBtn.setAttribute('aria-expanded',v);tocBtn.textContent=v?'關閉':'目錄'};
-tocBtn.onclick=()=>openToc(sheet.hidden);sheet.onclick=e=>{if(e.target.closest('a'))openToc(false)};
-new IntersectionObserver(e=>{const past=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;tocBtn.hidden=!past;if(!past)openToc(false)}).observe(id('toc'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){openToc(false);tocBtn.focus()}});
+const openToc=v=>{sheet.hidden=!v;bar.setAttribute('aria-expanded',v)};
+bar.onclick=()=>openToc(sheet.hidden);sheet.onclick=e=>{if(e.target.closest('a'))openToc(false)};
+document.addEventListener('pointerdown',e=>{if(!sheet.hidden&&!e.target.closest('#sheet,#bar'))openToc(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){openToc(false);bar.focus()}});
+/* 手機上方那一條：捲過目錄才出現，寫著現在在哪一章 */
+{
+const links=$$('a[href^="#"]',id('toc')).map(a=>[a,id(a.hash.slice(1))]),toc=id('toc');let at=null,tick=0;
+const where=()=>{tick=0;const past=toc.getBoundingClientRect().bottom<0;bar.hidden=!past;if(!past)return openToc(false);
+  let now=links[0][0];for(const[a,s]of links)if(s.getBoundingClientRect().top<140)now=a;if(now===at)return;at=now;
+  id('barN').textContent=$('b',now).textContent;id('barS').textContent=$('span',now).textContent;$$('a',sheet).forEach(a=>a.hash===now.hash?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(where)},{passive:true});addEventListener('resize',where);where();
+}
 function paint(){
   $$('.toc a,#sheet a').forEach(a=>a.classList.toggle('done',!!S.done[a.hash.slice(1)]?.v));
   $$('[data-done]').forEach(b=>{const v=!!S.done[b.dataset.done]?.v;b.setAttribute('aria-pressed',v);b.textContent=v?'讀完了 ✓':'這章讀完了'});
@@ -67,13 +75,13 @@ function apply(){
   id('tMus').setAttribute('aria-pressed',mus&&!hrt);id('tHeart').setAttribute('aria-pressed',hrt);V.kick();
 }
 /* 標註線 */
-const SHOW=[['deltoid',[-205,455,10]],['forearm_flex',[-235,130,10]],['humerus_L',[204,370,-20]],['ribs',[120,330,60]],['hip_L',[112,75,0]]];
+const SHOW=[['deltoid',[-205,455,10]],['forearm_flex',[-235,130,10],'前臂屈肌'],['humerus_L',[204,370,-20]],['ribs',[120,330,60]],['hip_L',[112,75,0]]];
 let labels=[];
 function setLabels(){
   const free=!sel&&!quiz&&!hrt&&mus&&live&&Math.abs(V.goal.H-1010)<2&&V.goal.t[1]===345;
-  const L=sel?[[sel,sel.c]]:free?SHOW.map(([i,c])=>[V.byId[i],c]).filter(x=>x[0]):[];
+  const L=sel?[[sel,sel.c]]:free?SHOW.map(([i,c,s])=>[V.byId[i],c,s]).filter(x=>x[0]):[];
   lab.innerHTML=L.map(([p])=>`<g><line/><circle r="3.5" fill="#fff"/><text></text></g>`).join('');
-  labels=L.map(([p,c],i)=>{const g=lab.children[i],t=$('text',g);t.textContent=sel?nameOf(p)[0]:PARTS[base(p.id)].zh;if(sel)t.style.fontSize='18px';return{c,g,t,w:t.getComputedTextLength()}});
+  labels=L.map(([p,c,s],i)=>{const g=lab.children[i],t=$('text',g);t.textContent=sel?nameOf(p)[0]:s||PARTS[base(p.id)].zh;if(sel)t.style.fontSize='18px';return{c,g,t,w:t.getComputedTextLength()}});
 }
 function label(){
   if(!labels.length)return;const[W,H]=V.size,front=Math.cos(V.cam.yaw)>.55||sel;
@@ -177,7 +185,7 @@ hf:'收縮力掉到三分之一以下，身體留住水分把心室撐大來補�
 const pv=id('lvPV'),tm=id('lvT'),beat=id('lvBeat'),ctl={hr:id('hr'),e:id('em'),r:id('sr'),v:id('vt')};
 const rest=heart.run(heart.PRE.rest);let cur=rest,mode='rest';
 const path=(X,Y)=>X.map((x,i)=>(i?'L':'M')+x.toFixed(1)+' '+Y[i].toFixed(1)).join('');
-function drawPV(){const w=pv.clientWidth,h=320;if(!w)return;const L=40,R=8,T=26,B=42,xm=Math.max(200,Math.ceil(cur.edv/50)*50),ym=Math.max(150,Math.ceil(Math.max(...cur.P)/50)*50),X=v=>L+(w-L-R)*v/xm,Y=p=>h-B-(h-T-B)*p/ym;
+function drawPV(){const w=pv.clientWidth,h=innerWidth<900?244:320;if(!w)return;pv.setAttribute('height',h);const L=40,R=8,T=26,B=42,xm=Math.max(200,Math.ceil(cur.edv/50)*50),ym=Math.max(150,Math.ceil(Math.max(...cur.P)/50)*50),X=v=>L+(w-L-R)*v/xm,Y=p=>h-B-(h-T-B)*p/ym;
   const st=Math.max(1,Math.floor(cur.n/260)),loop=r=>{const a=[],b=[];for(let i=0;i<r.n;i+=st){a.push(X(r.V[i]));b.push(Y(r.P[i]))}return path(a,b)+'Z'};
   let g='';for(let p=0;p<=ym;p+=50)g+=`<line x1="${L}" x2="${w-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#fff" stroke-opacity="${p?.14:.5}"/><text x="${L-7}" y="${Y(p)+5}" text-anchor="end">${p}</text>`;
   for(let v=0;v<=xm;v+=50)g+=`<text x="${X(v)}" y="${h-B+19}" text-anchor="${v===xm?'end':'middle'}">${v}</text>`;
@@ -199,7 +207,7 @@ function phase(){const i=Math.min(cur.n-1,Math.round(beat.value/100*(cur.n-1))),
   const[a,b]=cur.a[i]?['射血期','主動脈瓣開，二尖瓣關。心室壓力超過主動脈，血被推出去。']:cur.m[i]?['充填期','二尖瓣開，主動脈瓣關。血從左心房流進來，體積變大。']:up?['等容收縮期','兩個瓣膜都關著。心肌用力，壓力快速上升，體積不變。']:['等容舒張期','兩個瓣膜都關著。心肌放鬆，壓力快速下降，體積不變。'];
   id('lvPh').textContent=a;id('lvValve').textContent=b}
 function show(){
-  outs(id('lvOut'),[['心搏量',Math.round(cur.sv),'mL'],['射出分率',Math.round(cur.ef),'%'],['心輸出量',cur.co.toFixed(1),'L/min'],['血壓',Math.round(cur.sys)+'/'+Math.round(cur.dia),'mmHg']]);
+  outs(id('lvOut'),[['心搏量',Math.round(cur.sv),'mL'],['射出分率',Math.round(cur.ef),'%'],['心輸出量',cur.co.toFixed(1),'L/min'],['血壓<span class="thin"> mmHg</span>',Math.round(cur.sys)+'/'+Math.round(cur.dia),'<span class="wide">mmHg</span>']]);
   unit('hrO',ctl.hr.value,'bpm');unit('emO',Math.round(ctl.e.value/2.8*100),'%');unit('srO',Math.round(ctl.r.value*100),'%');unit('vtO',Math.round(ctl.v.value/258*100),'%');
   const s=(d,u)=>Math.abs(d)<1?'差不多':(d>0?'多':'少')+' '+Math.abs(Math.round(d))+' '+u;
   id('lvSay').textContent=SAY[mode]||`跟休息時比，心搏量${s(cur.sv-rest.sv,'mL')}，收縮壓${Math.abs(cur.sys-rest.sys)<1?'差不多':(cur.sys>rest.sys?'高 ':'低 ')+Math.abs(Math.round(cur.sys-rest.sys))+' mmHg'}。白線是休息時的迴圈。`;

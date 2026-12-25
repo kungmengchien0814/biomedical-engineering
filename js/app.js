@@ -1,4 +1,4 @@
-/* 互動：3D 模型、心臟、神經、回授、受力、材料、血流、字卡、自測、進度。內容資料在 data.js。 */
+/* 互動：3D 模型、心臟、神經、肌肉、呼吸、腎臟、回授、受力、材料、血流、字卡、自測、進度。內容資料在 data.js。 */
 {
 const VER=new URL(document.currentScript.src).search; // 模型跟著這個檔案的 ?v= 換版本
 const id=i=>document.getElementById(i),$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -14,7 +14,7 @@ const chart=(el,fn)=>{redraw.set(el,fn);ro.observe(el)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ================= 進度：只存在這個瀏覽器 ================= */
-const KEY='biomedical-engineering-v1',S={done:{},cards:{},best:null};
+const KEY='biomedical-engineering-v1',S={done:{},cards:{},best:null,qz:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY));for(const k in S)if(o?.[k])S[k]=o[k]}catch{}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 /* 目錄與「讀完了」 */
@@ -56,7 +56,8 @@ $$('input[type=range]').forEach(e=>{fill(e);e.addEventListener('input',()=>fill(
 {
 const cv=id('cv'),stage=id('stage'),lab=id('lab'),base=i=>i.replace(/_[LR]$/,'');
 const BACK=new Set(['trapezius','latdorsi','cuff','teresmajor','triceps','erector','glutmax','glutmed','hamstrings','calf','achilles','scapula','calcaneus','thoracic']);
-const mat=(i,l)=>l==='skeleton'?(i==='disc'||i==='costal'?['#cfe3e0','#4a7f86',.05]:['#fff4de','#7a5038',.07]):i==='heart'?['#c8323a','#3f0c16',.25]:l==='heart'?['#e0443f','#5a0f18',.2]:i==='achilles'?['#efe3d2','#8a6a58',.1]:['#cf4440','#4a0f18',.16];
+const ORG={lung:['#e9a79c','#6b2c35',.12],airway:['#e4efe9','#4f8088',.1],diaphragm:['#c9423f','#4a0f18',.14],kidney:['#b8383c','#3f0c16',.3],urinary:['#f0dcb4','#7a5038',.15]};
+const mat=(i,l)=>l==='skeleton'?(i==='disc'||i==='costal'?['#cfe3e0','#4a7f86',.05]:['#fff4de','#7a5038',.07]):i==='heart'?['#c8323a','#3f0c16',.25]:l==='heart'?['#e0443f','#5a0f18',.2]:ORG[i.replace(/_[LR]$/,'')]||(i==='achilles'?['#efe3d2','#8a6a58',.1]:['#cf4440','#4a0f18',.16]);
 const hex=()=>{const c=getComputedStyle(stage).backgroundColor.match(/[\d.]+/g);return c&&c.length<4&&+c[0]+ +c[1]+ +c[2]?'#'+c.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join(''):dark()?'#0a3b47':'#0b4f5e'};
 const dark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
 let V=null;try{V=Viewer(cv,{half:821.305,field:dark()?'#0a3b47':'#0b4f5e',material:mat,still:calm,onframe:label,onlost(){stage.closest('.hero').classList.remove('live');V=null}})}catch{V=null}
@@ -69,19 +70,21 @@ const nameOf=p=>{const P=PARTS[base(p.id)],s=p.id.endsWith('_L')?['左','left ']
 function apply(){
   if(!V)return;
   for(const p of V.parts){
-    let g=1;if(p.layer==='muscle'&&(!mus||hrt))g=0;if(hrt&&/^(ribs|sternum|costal)$/.test(p.id))g=.2;
+    let g=1;if(p.layer==='muscle'&&(!mus||hrt))g=0;if(hrt&&/^(ribs|sternum|costal)$/.test(p.id))g=.13;
+    if(p.layer==='organ')g=!hrt?0:p.id==='lung_L'||p.id==='lung_R'&&sel&&!/^lung/.test(sel.id)?.27:1;
     const on=sel===p;p.sel=on;p.ghost=on?1:g;p.dim=sel&&!on?1:0;
   }
   id('tMus').setAttribute('aria-pressed',mus&&!hrt);id('tHeart').setAttribute('aria-pressed',hrt);V.kick();
 }
 /* 標註線 */
 const SHOW=[['deltoid',[-205,455,10]],['forearm_flex',[-235,130,10],'前臂屈肌'],['humerus_L',[204,370,-20]],['ribs',[120,330,60]],['hip_L',[112,75,0]]];
+const SHOWO=[['lung_R',[-100,440,55]],['airway',[-6,600,15],'氣管'],['heart',[40,415,70]],['diaphragm',[95,285,50]],['kidney_L',[62,225,-10]]],HOME={H:800,t:[0,330,0]};
 let labels=[];
 function setLabels(){
-  const free=!sel&&!quiz&&!hrt&&mus&&live&&Math.abs(V.goal.H-1010)<2&&V.goal.t[1]===345;
-  const L=sel?[[sel,sel.c]]:free?SHOW.map(([i,c,s])=>[V.byId[i],c,s]).filter(x=>x[0]):[];
+  const free=!sel&&!quiz&&live&&(hrt?Math.abs(V.goal.H-HOME.H)<2&&V.goal.t[1]===HOME.t[1]:mus&&Math.abs(V.goal.H-1010)<2&&V.goal.t[1]===345);
+  const L=sel?[[sel,sel.c]]:free?(hrt?SHOWO:SHOW).map(([i,c,s])=>[V.byId[i],c,s]).filter(x=>x[0]):[];
   lab.innerHTML=L.map(([p])=>`<g><line/><circle r="3.5" fill="#fff"/><text></text></g>`).join('');
-  labels=L.map(([p,c,s],i)=>{const g=lab.children[i],t=$('text',g);t.textContent=sel?nameOf(p)[0]:s||PARTS[base(p.id)].zh;if(sel)t.style.fontSize='18px';return{c,g,t,w:t.getComputedTextLength()}});
+  labels=L.map(([p,c,s],i)=>{const g=lab.children[i],t=$('text',g);t.textContent=sel||!s&&/_[LR]$/.test(p.id)&&hrt?nameOf(p)[0]:s||PARTS[base(p.id)].zh;if(sel)t.style.fontSize='18px';return{c,g,t,w:t.getComputedTextLength()}});
 }
 function label(){
   if(!labels.length)return;const[W,H]=V.size,front=Math.cos(V.cam.yaw)>.55||sel;
@@ -95,7 +98,7 @@ function label(){
 /* 說明卡 */
 const cN=id('cName'),cE=id('cEn'),cT=id('cNote'),cA=id('cAct');
 const card=(a,b,c,btns=[])=>{cN.textContent=a;cE.textContent=b;cT.textContent=c;cA.hidden=!btns.length;cA.replaceChildren(...btns.map(([t,f,go])=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;if(go)x.className='go';return x}))};
-const idle=()=>card('點一塊骨頭或肌肉',live?(fine?'拖曳旋轉，按 ＋ － 縮放':'左右拖曳旋轉，兩指縮放'):V?'模型載入中…':'這個瀏覽器沒辦法顯示 3D，可以用「找部位」看說明','模型的右半身留著主要肌肉，左半身只有骨骼。點下去會看到名稱，以及它在力學上做什麼。');
+const idle=()=>hrt&&live?card('點一個器官','右肺是完整的，左肺做成透明','透過左肺看得到支氣管和心臟，下面的圓頂是橫膈，再下面是腎臟、輸尿管和膀胱。'):card('點一塊骨頭或肌肉',live?(fine?'拖曳旋轉，按 ＋ － 縮放':'左右拖曳旋轉，兩指縮放'):V?'模型載入中…':'這個瀏覽器沒辦法顯示 3D，可以用「找部位」看說明','模型的右半身留著主要肌肉，左半身只有骨骼。點下去會看到名稱，以及它在力學上做什麼。');
 const jump=k=>()=>id(k).scrollIntoView({behavior:calm?'auto':'smooth'});
 function info(P,zh,en,p){card(zh,en,P.n,[...(p?[['靠近看',()=>zoomTo(p)]]:[]),...(P.go?[[`去看「${CH[P.go]}」這章`,jump(P.go)]]:[])])}
 function pickPart(p){sel=p;apply();setLabels();V.kick();if(p){const[a,b,P]=nameOf(p);info(P,a,b,p)}else idle();id('find').value=p?base(p.id):''}
@@ -103,12 +106,15 @@ function zoomTo(p){const k=base(p.id),s=p.c[0]<-12?-1:p.c[0]>12?1:0,yaw=BACK.has
   fly(Math.max(170,Math.min(1200,p.r*2.7)),p.c,yaw,/talus|calcaneus|tarsals|metatarsals|toes/.test(k)?.32:.05);press(id('views'),null)}
 /* 考認骨頭 */
 const REG=[[['skull','mandible','cervical'],430,[0,690,0],.45],[['thoracic','sternum','ribs','costal','clavicle','humerus'],690,[40,450,0],.3],[['scapula'],640,[0,450,0],2.7],[['radius','ulna','carpals','metacarpals','fingers'],500,[262,40,0],.25],[['lumbar','sacrum','hip'],520,[0,140,0],.25],[['femur','patella','tibia','fibula'],1000,[70,-400,0],.35],[['talus','calcaneus','metatarsals','toes'],300,[92,-745,20],.7]];
-function startQuiz(){mus=false;hrt=false;sel=null;quiz={list:shuffle(Object.keys(PARTS).filter(k=>PARTS[k].h&&V.parts.some(p=>base(p.id)===k))),i:-1,ok:0,n:0};id('ask').textContent='結束';id('ask').setAttribute('aria-pressed',true);press(id('views'),null);askNext()}
+const REGM=[[['masseter','temporalis','scm'],430,[-30,690,0],-.7],[['deltoid','pecmajor','serratus','rectusabd','extoblique'],780,[-100,340,0],-.5],[['trapezius','latdorsi','cuff','teresmajor'],780,[-80,400,0],-2.75],[['biceps','brachialis','forearm_flex'],620,[-230,210,0],-.35],[['triceps','forearm_ext'],620,[-230,210,0],-2.4],[['tfl','quads','sartorius','adductors'],900,[-100,-130,0],-.5],[['glutmax','glutmed','hamstrings'],900,[-100,-130,0],-2.4],[['tibant','fibularis'],640,[-100,-570,0],-.9],[['calf','achilles'],640,[-100,-570,0],-2.6]];
+const quizOf=l=>Object.keys(PARTS).filter(k=>PARTS[k].h&&V.parts.some(p=>base(p.id)===k&&p.layer===l));
+function chooseQuiz(){if(sel)pickPart(null);const b=quizOf('skeleton').length,m=quizOf('muscle').length;card('考你認部位','會說出名稱，你在模型上點','點錯一次會給提示。先挑一種：',[[`骨骼 ${b} 題`,()=>startQuiz('skeleton'),1],[`肌肉 ${m} 題`,()=>startQuiz('muscle'),1],['先不要',idle]])}
+function startQuiz(l){mus=l==='muscle';hrt=false;sel=null;quiz={l,list:shuffle(quizOf(l)),i:-1,ok:0,n:0};id('ask').textContent='結束';id('ask').setAttribute('aria-pressed',true);press(id('views'),null);askNext()}
 function tag(P){const t=id('askTag');t.hidden=!P;if(P){t.textContent='點出'+P.zh;const e=document.createElement('span');e.textContent=P.en;t.append(e)}}
 function endQuiz(){const q=quiz;quiz=null;tag();id('ask').textContent='考我';id('ask').setAttribute('aria-pressed',false);sel=null;mus=true;apply();setLabels();
-  if(q&&q.n)card(`認對 ${q.ok}／${q.n}`,'每次出題順序都不同','認錯的骨頭可以用「找部位」再看一次說明。');else idle()}
+  if(q&&q.n)card(`認對 ${q.ok}／${q.n}`,'每次出題順序都不同','認錯的部位可以用「找部位」再看一次說明。');else idle()}
 function askNext(){const q=quiz;q.i++;if(q.i>=q.list.length)return endQuiz();const k=q.list[q.i],P=PARTS[k];q.miss=0;q.shut=false;sel=null;apply();setLabels();tag(P);
-  const r=REG.find(r=>r[0].includes(k));fly(r[1],r[2],r[3],r[1]===300?.35:.05);
+  const r=(q.l==='muscle'?REGM:REG).find(r=>r[0].includes(k));fly(r[1],r[2],r[3],r[1]===300?.35:.05);
   card(`點出${P.zh}`,`第 ${q.i+1}／${q.list.length} 題，認對 ${q.ok} 題`,'鏡頭已經帶到附近。可以旋轉、放大再點。',[['給提示',()=>{cT.textContent=P.h}],['跳過',()=>answer(null)]])}
 function answer(p){const q=quiz,k=q.list[q.i],P=PARTS[k];if(q.shut)return;
   if(p&&base(p.id)===k){q.shut=true;tag();q.n++;if(!q.miss)q.ok++;sel=p;apply();setLabels();card(`對，${P.zh}`,P.en,P.n,[['下一題',askNext,1]]);return}
@@ -134,19 +140,20 @@ id('views').onclick=e=>{const b=e.target.closest('button');if(!b||!V)return;cons
   if(v==='flip'){V.goal.yaw+=Math.PI;V.kick();b.textContent=Math.cos(V.goal.yaw)<0?'正面':'背面';return}
   press(id('views'),b);const[H,t]=VIEW[v];V.goal.H=H;V.goal.t=t.slice();V.kick();setLabels()};
 id('tMus').onclick=()=>{if(hrt){hrt=false;mus=true}else mus=!mus;if(sel&&sel.layer==='muscle'&&!mus)pickPart(null);apply();if(V)setLabels()};
-id('tHeart').onclick=()=>{hrt=!hrt;if(!V)return;if(quiz)endQuiz();if(hrt){pickPart(V.byId.heart||null);fly(440,[14,455,0],-.3)}else{pickPart(null);fly(...VIEW.up,-.42);press(id('views'),$('[data-v=up]'))}apply();setLabels()};
-id('ask').onclick=()=>{if(!V||!live)return;quiz?endQuiz():startQuiz()};
+id('tHeart').onclick=()=>{hrt=!hrt;if(!V)return;if(quiz)endQuiz();if(hrt){pickPart(null);fly(HOME.H,HOME.t,-.2);press(id('views'),null)}else{pickPart(null);fly(...VIEW.up,-.42);press(id('views'),$('[data-v=up]'))}apply();setLabels()};
+id('ask').onclick=()=>{if(!V||!live)return;quiz?endQuiz():chooseQuiz()};
 /* 找部位 */
 const find=id('find'),grp=(n,f)=>{const o=document.createElement('optgroup');o.label=n;for(const k in PARTS)if(f(k)){const x=document.createElement('option');x.value=k;x.textContent=PARTS[k].zh+'　'+PARTS[k].en;o.append(x)}find.append(o)};
-const ks=Object.keys(PARTS),m0=ks.indexOf('masseter'),h0=ks.indexOf('heart');grp('骨骼',k=>ks.indexOf(k)<m0);grp('肌肉',k=>ks.indexOf(k)>=m0&&ks.indexOf(k)<h0);grp('心血管',k=>ks.indexOf(k)>=h0);
+const ks=Object.keys(PARTS),m0=ks.indexOf('masseter'),h0=ks.indexOf('heart'),o0=ks.indexOf('lung');grp('骨骼',k=>ks.indexOf(k)<m0);grp('肌肉',k=>ks.indexOf(k)>=m0&&ks.indexOf(k)<h0);grp('心血管',k=>ks.indexOf(k)>=h0&&ks.indexOf(k)<o0);grp('內臟',k=>ks.indexOf(k)>=o0);
 find.onchange=()=>{const k=find.value,P=PARTS[k];if(!P)return;const p=V&&live&&(V.byId[k+'_L']||V.byId[k]);if(!p){info(P,P.zh,P.en);return}
-  if(quiz)endQuiz();if(p.layer==='muscle'){mus=true;hrt=false}else hrt=p.layer==='heart';pickPart(p);zoomTo(p);setLabels()};
+  if(quiz)endQuiz();if(p.layer==='muscle'){mus=true;hrt=false}else hrt=p.layer==='heart'||p.layer==='organ';pickPart(p);zoomTo(p);setLabels()};
 /* 載入 */
 idle();
 if(V)(async()=>{try{
   const get=n=>fetch('model/'+n+'.json'+VER).then(r=>{if(!r.ok)throw 0;return r.json()}),A=get('bones'),B=get('soft');A.catch(()=>{});B.catch(()=>{});
   for(const L of[A,B]){const R=await L;for(let i=0;i<R.length;i++){V.add(R[i]);if(i%8===7)await new Promise(r=>setTimeout(r))}}
   live=true;if(!calm){V.cam.yaw=-.95}V.goal.yaw=-.42;apply();stage.closest('.hero').classList.add('live');if(!sel)idle();setLabels();document.fonts?.ready.then(setLabels);
+  get('organs').then(R=>{R.forEach(V.add);apply();setLabels()}).catch(()=>{}); // 內臟晚一點載入，不拖慢第一個畫面
 }catch{card('模型沒有載入成功','重新整理再試一次','下面的章節和互動圖都還能用。')}})();
 const theme=()=>{if(V)V.field=dark()?'#0a3b47':'#0b4f5e'};new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 }
@@ -237,9 +244,112 @@ const go=()=>{tr=run(+ia.value,+gp.value);unit('iaO',(+ia.value).toFixed(1),'µA
 ia.addEventListener('input',go);gp.addEventListener('input',go);chart(el,draw);go();
 }
 
+/* ================= 肌肉：肌節長度、縮短速度 ================= */
+{
+const small=()=>innerWidth<900;
+const sl=id('sl'),fl=id('flS'),FL=[[1.27,0],[1.67,.84],[2.05,1],[2.25,1],[3.65,0]];
+const force=x=>{if(x<=FL[0][0])return 0;for(let i=1;i<FL.length;i++)if(x<=FL[i][0]){const[a,b]=FL[i-1],[c,d]=FL[i];return b+(d-b)*(x-a)/(c-a)}return 0};
+function drawFL(){const w=fl.clientWidth;if(!w)return;const h=small()?300:340,L=+sl.value,s=Math.min((w-10)/3.75,150),cx=w/2,y=64,half=L/2*s,X=v=>cx+v*s;fl.setAttribute('height',h);
+  let g=`<text x="0" y="13" style="fill:var(--coral)">粗肌絲</text><text x="56" y="13" style="fill:var(--cy)">細肌絲</text><text x="${w}" y="13" text-anchor="end">兩端直線是肌節的邊界</text>`;
+  const cross=L<2.05?2.5:0,rows=[y-26,y,y+26];
+  for(const r of rows)for(const d of[-1,1])g+=`<line x1="${X(d*L/2)}" x2="${X(d*(L/2-1))}" y1="${r+d*cross}" y2="${r+d*cross}" stroke="var(--cy)" stroke-width="3.5" stroke-linecap="round"/>`;
+  const t=Math.min(.8,L/2-.03);
+  for(const r of[y-13,y+13]){for(let k=0;k<9;k++)for(const d of[-1,1]){const q=.1+k*.0875;if(q>t)continue;const on=q>=L/2-1;g+=`<path d="M${X(d*q)} ${r-3}l${d*2.5} -6M${X(d*q)} ${r+3}l${d*2.5} 6" stroke="${on?'var(--bone)':'#fff'}" stroke-opacity="${on?1:.28}" stroke-width="2.4" fill="none"/>`}
+    g+=`<line x1="${X(-t)}" x2="${X(t)}" y1="${r}" y2="${r}" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>`}
+  for(const d of[-1,1])g+=`<line x1="${X(d*L/2)}" x2="${X(d*L/2)}" y1="${y-37}" y2="${y+37}" stroke="var(--bone)" stroke-width="3"/>`;
+  const l=40,R=8,T=132,B=42,PX=v=>l+(w-l-R)*(v-1)/3,PY=f=>h-B-(h-T-B)*f;
+  for(const f of[0,.5,1])g+=`<line x1="${l}" x2="${w-R}" y1="${PY(f)}" y2="${PY(f)}" stroke="#fff" stroke-opacity="${f?.14:.5}"/><text x="${l-7}" y="${PY(f)+5}" text-anchor="end">${f*100}</text>`;
+  for(const v of[1,2,3,4])g+=`<text x="${PX(v)}" y="${h-B+19}" text-anchor="${v===4?'end':'middle'}">${v}</text>`;
+  const p=FL.map(([a,b],i)=>(i?'L':'M')+PX(a).toFixed(1)+' '+PY(b).toFixed(1)).join('');
+  g+=`<path d="${p}Z" fill="var(--coral)" fill-opacity=".16"/><path d="${p}" fill="none" stroke="var(--coral)" stroke-width="3" stroke-linejoin="round"/><line x1="${PX(L)}" x2="${PX(L)}" y1="${PY(force(L))}" y2="${PY(0)}" stroke="var(--bone)" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${PX(L)}" cy="${PY(force(L))}" r="8" fill="var(--bone)" stroke="var(--dark)" stroke-width="2"/>`;
+  g+=`<text x="0" y="${T-11}">出力 %</text><text x="${w-R}" y="${h-4}" text-anchor="end">肌節長度 µm</text>`;fl.innerHTML=g}
+function goL(){const L=+sl.value,f=Math.round(force(L)*100),r=Math.round(Math.max(0,Math.min(1,(3.65-L)/1.4))*100);unit('slO',L.toFixed(2),'µm');outs(id('flOut'),[['出力',f,'%'],['搭得到細肌絲的橫橋',r,'%']]);
+  id('flSay').textContent=L>=3.65?'拉過頭了：粗細肌絲完全沒有重疊，主動的力是零。':L>2.25?`拉得有點長，只剩 ${r}% 的橫橋搭得到細肌絲，力就剩 ${f}%。`:L>=2.05?'剛剛好。每個橫橋都搭得到細肌絲，力最大。':L>=1.67?'有點短。左右兩邊的細肌絲疊在一起互相干擾，力開始往下掉。':`太短了。粗肌絲頂到肌節的兩端，力掉得很快，只剩 ${f}%。`;drawFL()}
+sl.addEventListener('input',goL);chart(fl,drawFL);goL();
+const vs=id('vs'),fv=id('fvS'),F=v=>(1-v)/(1+4*v),PM=.0955;
+function drawFV(){const w=fv.clientWidth;if(!w)return;const h=small()?244:290,l=40,R=8,T=30,B=42,X=v=>l+(w-l-R)*v,Y=f=>h-B-(h-T-B)*f,v=vs.value/100;fv.setAttribute('height',h);let g='';
+  for(const f of[0,.5,1])g+=`<line x1="${l}" x2="${w-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#fff" stroke-opacity="${f?.14:.5}"/><text x="${l-7}" y="${Y(f)+5}" text-anchor="end">${f*100}</text>`;
+  for(const x of[0,.25,.5,.75,1])g+=`<text x="${X(x)}" y="${h-B+19}" text-anchor="${x===1?'end':'middle'}">${x*100}</text>`;
+  const path=fn=>{let d='';for(let i=0;i<=60;i++)d+=(i?'L':'M')+X(i/60).toFixed(1)+' '+Y(fn(i/60)).toFixed(1);return d},pw=x=>x*F(x)/PM;
+  g+=`<line x1="${X(0)}" y1="${Y(1)}" x2="${X(1)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${X(.4)}" y="${Y(.4)}" style="fill:var(--on)">直流馬達</text>`;
+  g+=`<path d="${path(pw)}" fill="none" stroke="var(--cy)" stroke-width="3"/><path d="${path(F)}" fill="none" stroke="var(--coral)" stroke-width="3"/><line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${Y(0)}" stroke="var(--bone)" stroke-width="1.5"/>`;
+  for(const f of[pw(v),F(v)])g+=`<circle cx="${X(v)}" cy="${Y(f)}" r="7" fill="var(--bone)" stroke="var(--dark)" stroke-width="2"/>`;
+  g+=`<text x="0" y="13">占最大值 %</text><text x="${w-R-46}" y="13" text-anchor="end" style="fill:var(--coral)">力</text><text x="${w-R}" y="13" text-anchor="end" style="fill:var(--cy)">功率</text><text x="${w-R}" y="${h-4}" text-anchor="end">縮短速度，占最快速度 %</text>`;fv.innerHTML=g}
+function goV(){const n=+vs.value,v=n/100,f=Math.round(F(v)*100),p=Math.round(v*F(v)/PM*100);unit('vsO',n,'%');outs(id('fvOut'),[['出力，占最大等長力',f,'%'],['功率，占最大功率',p,'%']]);
+  id('fvSay').textContent=n<2?'完全不縮短，力最大，但沒有移動就沒有做功。撐住不動的收縮叫等長收縮。':n<24?`力還有 ${f}%。再快一點，功率會更高。`:n<=38?'功率最高的地方：速度大約是最快的三成，力也剩三成左右。騎車換檔，就是讓腿待在這附近。':n<96?`力剩 ${f}%，功率掉到 ${p}%。放慢一點，功率反而更高。`:'快到極限了，幾乎出不了力。';drawFV()}
+vs.addEventListener('input',goV);chart(fv,drawFV);goV();
+}
+
+/* ================= 呼吸：RC 模型、血氧曲線 ================= */
+{
+const small=()=>innerWidth<900;
+const c={C:id('cC'),R:id('cR'),f:id('cF'),P:id('cP')},el=id('rcS'),PRE={ok:{C:54,R:13},ards:{C:39,R:12},copd:{C:59,R:22}};let mode='ok';
+/* 固定壓力打氣的穩態：吸氣往 C×P 充，吐氣往 0 放，時間常數都是 R×C */
+function calc(){const C=c.C.value/1000,R=+c.R.value,f=+c.f.value,P=+c.P.value,T=60/f,Ti=T/3,Te=T-Ti,tau=R*C,a=Math.exp(-Ti/tau),b=Math.exp(-Te/tau),V=C*P,lo=V*(1-a)*b/(1-a*b),hi=lo+(V-lo)*(1-a);
+  const at=t=>{const x=t%T,v=x<Ti?V+(lo-V)*Math.exp(-x/tau):hi*Math.exp(-(x-Ti)/tau);return[v,((x<Ti?P:0)-v/C)/R]};return{C,R,f,P,T,Ti,Te,tau,lo,hi,vt:hi-lo,at}}
+function draw(){const w=el.clientWidth;if(!w)return;const h=small()?244:330,k=calc(),l=44,R=8,W=12,X=t=>l+(w-l-R)*t/W,T=26,m=Math.round(h*.57),B=24;el.setAttribute('height',h);
+  const vm=[.8,1.2,1.6,2.4,3.2].find(v=>v>=k.hi)||3.2,fm=[1,2,4,8].find(v=>v>=k.P/k.R)||8,Y=v=>m-(m-T)*v/vm,z=(m+30+h-B)/2,Q=q=>z-(h-B-m-30)/2*q/fm;let g='';
+  for(let t=0;t<W;t+=k.T)g+=`<rect x="${X(t)}" y="${T}" width="${Math.max(0,Math.min(X(W),X(t+k.Ti))-X(t))}" height="${h-B-T}" fill="#fff" fill-opacity=".055"/>`;
+  for(const v of[0,vm/2,vm])g+=`<line x1="${l}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity="${v?.14:.5}"/><text x="${l-7}" y="${Y(v)+5}" text-anchor="end">${Math.round(v*1000)}</text>`;
+  g+=`<line x1="${l}" x2="${w-R}" y1="${z}" y2="${z}" stroke="#fff" stroke-opacity=".5"/><text x="${l-7}" y="${z+5}" text-anchor="end">0</text>`;
+  let a='',b='';const n=Math.min(700,Math.max(300,Math.round(w)));for(let i=0;i<=n;i++){const t=W*i/n,[v,q]=k.at(t);a+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1);b+=(i?'L':'M')+X(t).toFixed(1)+' '+Q(q).toFixed(1)}
+  g+=`<path d="${a}L${X(W)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--coral)" fill-opacity=".16"/><path d="${a}" fill="none" stroke="var(--coral)" stroke-width="3" stroke-linejoin="round"/><path d="${b}" fill="none" stroke="var(--cy)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(k.lo>.025)g+=`<rect x="${l}" y="${Y(k.lo)}" width="${w-l-R}" height="${Y(0)-Y(k.lo)}" fill="var(--bone)" fill-opacity=".4"/><line x1="${l}" x2="${w-R}" y1="${Y(k.lo)}" y2="${Y(k.lo)}" stroke="var(--bone)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g+=`<text x="0" y="13" style="fill:var(--coral)">肺裡多出的氣 mL</text><text x="${w-R}" y="13" text-anchor="end">淺色底是吸氣</text><text x="0" y="${m+22}" style="fill:var(--cy)">流量，往上是吸、往下是吐</text><text x="${l}" y="${h-5}">0</text><text x="${w-R}" y="${h-5}" text-anchor="end">12 秒</text>`;el.innerHTML=g}
+function go(){const k=calc(),vt=Math.round(k.vt*1000),lo=Math.round(k.lo*1000),r=k.Te/k.tau;unit('cCO',c.C.value,'mL/cmH₂O');unit('cRO',c.R.value,'cmH₂O/(L/s)');unit('cFO',c.f.value,'次');unit('cPO',c.P.value,'cmH₂O');
+  outs(id('rcOut'),[['潮氣量',vt,'mL'],['每分鐘',(k.vt*k.f).toFixed(1),'L'],['時間常數',k.tau.toFixed(2),'秒'],['沒吐完',lo,'mL']]);
+  const t=k.tau.toFixed(2),e=k.Te.toFixed(1);
+  id('rcSay').textContent=mode==='ards'?`肺像變厚的氣球，同樣的壓力只推得進 ${vt} mL。硬把壓力加上去會撐傷肺泡，所以臨床上寧可用比較小的潮氣量。`:k.lo/k.vt>.05?`吐氣有 ${e} 秒，只有時間常數 ${t} 秒的 ${r.toFixed(1)} 倍。氣還沒吐完下一口就來了，肺裡一直多留 ${lo} mL，叫空氣滯留。把次數調慢試試看。`:`阻力乘順應性就是時間常數，${t} 秒。吐氣有 ${e} 秒，是它的 ${r.toFixed(1)} 倍，氣吐得很乾淨。${mode==='ok'?'把次數往上拉，看什麼時候開始吐不完。':''}`;draw()}
+let raf=0;for(const k in c)c[k].addEventListener('input',()=>{mode='';press(id('rcPre'),null);cancelAnimationFrame(raf);raf=requestAnimationFrame(go)});
+id('rcPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.p;press(id('rcPre'),b);const p={f:15,P:12,...PRE[mode]};for(const k in c){c[k].value=p[k];fill(c[k])}go()};
+chart(el,draw);go();
+const po=id('po'),od=id('odS'),S=p=>100/(1+23400/(p**3+150*p));
+function drawO(){const w=od.clientWidth;if(!w)return;const h=small()?244:290,l=40,R=8,T=26,B=42,X=p=>l+(w-l-R)*p/110,Y=s=>h-B-(h-T-B)*s/100,p=+po.value,s=S(p);od.setAttribute('height',h);let g='';
+  for(const v of[0,50,100])g+=`<line x1="${l}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity="${v?.14:.5}"/><text x="${l-7}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+  for(const v of[0,20,40,60,80,100])g+=`<text x="${X(v)}" y="${h-B+19}" text-anchor="middle">${v}</text>`;
+  if(p<98)g+=`<rect x="${l}" y="${Y(S(100))}" width="${X(p)-l}" height="${Y(s)-Y(S(100))}" fill="var(--bone)" fill-opacity=".17"/>`;
+  g+=`<line x1="${l}" x2="${w-R}" y1="${Y(90)}" y2="${Y(90)}" stroke="var(--cy)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${l+8}" y="${Y(90)+17}" style="fill:var(--cy)">90%</text>`;
+  let d='';for(let i=1;i<=110;i++)d+=(i>1?'L':'M')+X(i).toFixed(1)+' '+Y(S(i)).toFixed(1);g+=`<path d="${d}" fill="none" stroke="var(--coral)" stroke-width="3"/>`;
+  for(const[v,n,q]of[[40,'組織',1],[100,'動脈血',-1]])g+=`<circle cx="${X(v)}" cy="${Y(S(v))}" r="4" fill="var(--coral)"/><text x="${X(v)+(q>0?9:0)}" y="${Y(S(v))+(q>0?18:-11)}" ${q>0?'':'text-anchor="middle"'} style="fill:var(--on)">${n}</text>`;
+  g+=`<line x1="${X(p)}" x2="${X(p)}" y1="${Y(s)}" y2="${Y(0)}" stroke="var(--bone)" stroke-width="1.5"/><circle cx="${X(p)}" cy="${Y(s)}" r="8" fill="var(--bone)" stroke="var(--dark)" stroke-width="2"/><text x="0" y="13">血氧飽和度 %</text><text x="${w-R}" y="${h-4}" text-anchor="end">氧分壓 mmHg</text>`;od.innerHTML=g}
+function goO(){const p=+po.value,s=S(p),d=Math.max(0,Math.round(S(100))-Math.round(s));unit('poO',p,'mmHg');outs(id('odOut'),[['血氧飽和度',Math.round(s),'%'],['比動脈血少載了',d,'個百分點']]);
+  id('odSay').textContent=p>=80?'這一段很平。氧分壓從 100 掉到 80，飽和度只少兩三個百分點，身體有緩衝。':p>=60?'還在平坦的肩膀上，不過已經到邊緣：60 mmHg 大約就是 90%，再往下是陡坡。':p>=32?'掉進陡坡了。氧分壓每少一點，飽和度就少很多。組織大約 40 mmHg，血紅素剛好在這裡把氧卸下來。':'用力的肌肉可以低到 20 mmHg 左右，血紅素把大半的氧都放出來。';drawO()}
+po.addEventListener('input',goO);chart(od,drawO);goO();
+}
+
+/* ================= 腎臟：過濾壓、透析器 ================= */
+{
+const small=()=>innerWidth<900;
+const gP=id('gP'),gB=id('gB'),gO=id('gO'),gf=id('gfS'),net=()=>gP.value-gB.value-gO.value;
+function drawG(){const w=gf.clientWidth;if(!w)return;const h=176,a=+gP.value,b=+gB.value,o=+gO.value,n=net(),X=v=>w*v/Math.max(72,b+o);gf.setAttribute('height',h);
+  let g=`<text x="0" y="14" style="fill:var(--on)">往外推：血壓</text><rect x="0" y="24" width="${X(a)}" height="40" rx="3" fill="var(--coral)"/><text class="t" x="${X(a)-9}" y="51" text-anchor="end" style="fill:#08333d">${a}</text>`;
+  g+=`<text x="0" y="94" style="fill:var(--on)">往回：囊內壓和膠體滲透壓</text><rect x="0" y="104" width="${X(b)}" height="40" rx="3" fill="var(--on2)"/><rect x="${X(b)+1.5}" y="104" width="${X(o)-1.5}" height="40" rx="3" fill="var(--cy)"/><text class="t" x="${X(b)-9}" y="131" text-anchor="end" style="fill:#08333d">${b}</text><text class="t" x="${X(b+o)-9}" y="131" text-anchor="end" style="fill:#08333d">${o}</text>`;
+  if(n>0)g+=`<rect x="${X(b+o)+1.5}" y="104" width="${X(n)-1.5}" height="40" rx="3" fill="none" stroke="var(--bone)" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="${X(a)}" x2="${X(a)}" y1="66" y2="102" stroke="var(--bone)" stroke-width="1.5"/><text x="${Math.min(w,X(a))}" y="166" text-anchor="end" style="fill:var(--bone)">剩下 ${n} mmHg 在推過濾</text>`;
+  else g+=`<text x="0" y="166" style="fill:var(--bone)">往回的比較大，過濾停住</text>`;gf.innerHTML=g}
+function goG(){const n=Math.max(0,net()),r=12.5*n;unit('gPO',gP.value,'mmHg');unit('gBO',gB.value,'mmHg');unit('gOO',gO.value,'mmHg');outs(id('gfOut'),[['淨過濾壓',n,'mmHg'],['過濾率',Math.round(r),'mL/min'],['一天濾出',Math.round(r*1.44),'L']]);
+  const std=gB.value==15&&gO.value==30;id('gfSay').textContent=n===0?(+gP.value<50?'過濾完全停住。嚴重脫水或大出血時血壓撐不住，腎臟就會停工。':+gB.value>=22?'過濾完全停住。下游被堵死，囊裡的水排不出去，壓力就頂了回來。':'往回的力追上了血壓，過濾停住。'):n===10&&std&&gP.value==55?'這是課本的正常值。只動第一個滑桿，把 55 改成 50 看看。':std&&gP.value==50?'只少 5 mmHg，過濾量就少一半。因為真正在推的只有相減剩下的那一點。':+gB.value>=22&&net()<10?'囊內壓變高，常見的原因是下游被結石堵住，尿排不出去，過濾也跟著變少。':+gO.value<=25&&net()>10?'血漿蛋白變少，往回拉的力變弱，濾出去的水就變多。':`淨過濾壓是正常的 ${(n/10).toFixed(1)} 倍，過濾率也是 ${(n/10).toFixed(1)} 倍。`;drawG()}
+for(const e of[gP,gB,gO])e.addEventListener('input',goG);chart(gf,drawG);goG();
+id('wb').innerHTML=[['近曲小管撿回',0,67],['亨利氏環撿回',67,82],['遠曲小管撿回',82,90],['集尿管撿回，由 ADH 決定',90,99],['變成尿',99,100]].map(([n,a,b],i)=>`<div><span>${n}</span><b>${b-a}%</b><i style="--a:${i===4?98.6:a}%;--b:${b}%${i===4?';--c:var(--red)':''}"></i></div>`).join('');
+
+/* 透析器：逆流和順流的一維質傳，入口濃度當成 100 */
+const qb=id('qb'),qd=id('qd'),ht=id('ht'),hd=id('hdS'),KA=800,VOL=38.5;let way='counter';
+function dial(B,D,m){const e=Math.exp,N=KA;if(m==='co'){const z=N/B+N/D,k=x=>(1-e(-z*x))/z;return{b:x=>100*(1-N/B*k(x)),d:x=>100*N/D*k(x),K:B*N/B*k(1)}}
+  const z=N/B-N/D,k=x=>Math.abs(z)<1e-6?x:(1-e(-z*x))/z,d0=100/(e(-z)+N/B*k(1)),b=x=>100-N/B*d0*k(x);return{b,d:x=>b(x)-d0*e(-z*x),K:B*(100-b(1))/100}}
+function drawH(){const w=hd.clientWidth;if(!w)return;const h=small()?244:300,l=40,R=8,T=26,B=46,X=x=>l+(w-l-R)*x,Y=c=>h-B-(h-T-B)*c/100,m=dial(+qb.value,+qd.value,way);hd.setAttribute('height',h);let g='';
+  for(const v of[0,50,100])g+=`<line x1="${l}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity="${v?.14:.5}"/><text x="${l-7}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+  let p='',q='',r='';for(let i=0;i<=50;i++){const x=i/50;p+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(m.b(x)).toFixed(1);q+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(m.d(x)).toFixed(1);r='L'+X(x).toFixed(1)+' '+Y(m.d(x)).toFixed(1)+r}
+  g+=`<path d="${p}${r}Z" fill="var(--bone)" fill-opacity=".16"/><path d="${q}" fill="none" stroke="var(--cy)" stroke-width="3"/><path d="${p}" fill="none" stroke="var(--coral)" stroke-width="3"/>`;
+  const ar=(x,y,d,c)=>`<path d="M${x-d*26} ${y}H${x}m${-d*7} -5l${d*7} 5l${-d*7} 5" fill="none" stroke="${c}" stroke-width="2.5"/>`,dir=way==='co'?1:-1;
+  g+=ar(X(.5)+14,Y(m.b(.5))-12,1,'var(--coral)')+ar(X(.5)+dir*14,Y(m.d(.5))+14,dir,'var(--cy)');
+  g+=`<text x="0" y="13">尿素濃度 %</text><text x="${w-R-62}" y="13" text-anchor="end" style="fill:var(--coral)">血液</text><text x="${w-R}" y="13" text-anchor="end" style="fill:var(--cy)">透析液</text><text x="${l}" y="${h-B+20}">血進來</text><text x="${w-R}" y="${h-B+20}" text-anchor="end">血出去</text><text x="${(l+w-R)/2}" y="${h-6}" text-anchor="middle">沿著透析器走</text>`;hd.innerHTML=g}
+function goH(){const B=+qb.value,D=+qd.value,t=+ht.value,K=dial(B,D,way).K,kt=K*t*60/1000/VOL,u=100*(1-Math.exp(-kt)),o=dial(B,D,way==='co'?'counter':'co').K;unit('qbO',B,'mL/min');unit('qdO',D,'mL/min');unit('htO',t,'小時');outs(id('hdOut'),[['清除率',Math.round(K),'mL/min'],['Kt/V',kt.toFixed(2),''],['尿素少掉',Math.round(u),'%']]);
+  id('hdSay').textContent=(way==='co'?`順流時兩邊的濃度很快就接近，後半段幾乎沒在工作。同樣的條件改成逆流，清除率可以到 ${Math.round(o)}。`:'逆流時，整條管子從頭到尾都有濃度差。')+(kt>=1.4?'這樣洗一次，有達到每週三次的目標 1.4。':kt>=1.2?'過了最低的 1.2，還沒到目標 1.4。':'還不到最低的 1.2，最直接的辦法是洗久一點。');drawH()}
+for(const e of[qb,qd,ht])e.addEventListener('input',goH);id('hdSel').onclick=e=>{const b=e.target.closest('button');if(b){way=b.dataset.m;press(id('hdSel'),b);goH()}};chart(hd,drawH);goH();
+}
+
 /* ================= 回授 ================= */
 {
-const box=id('loop'),go=k=>{const l=LOOPS[k];box.innerHTML=`<i aria-hidden="true"></i><div><span>設定值，和量到的值相減</span><b>${l.set}</b></div><div><span>控制器</span><b>${l.ctl}</b></div><div><span>致動器</span><b>${l.act}</b><span>${l.how}</span></div><div><span>受控體</span><b>${l.plant}</b><em>${l.dis}</em></div><div class="sen"><span>感測器</span><b>${l.sen}</b></div>`;id('lpSay').textContent=l.say};
+const box=id('loop'),go=k=>{const l=LOOPS[k];box.innerHTML=`<i aria-hidden="true"></i><div><span>設定值，和量到的值相減</span><b>${l.set}</b></div><div><span>控制器</span><b>${l.ctl}</b></div><div><span>致動器</span><b>${l.act}</b><span>${l.how}</span></div><div><span>受控體</span><b>${l.plant}</b><em>${l.dis}</em></div><div class="sen"><span>感測器</span><b>${l.sen}</b></div>`;id('lpSay').textContent=l.say;id('lpNote').hidden=k!=='bp'};
 id('lpSel').onclick=e=>{const b=e.target.closest('button');if(b){press(id('lpSel'),b);go(b.dataset.l)}};go('bp');
 }
 
@@ -303,19 +413,39 @@ id('fcShow').onclick=()=>{card.open=true;const[w,s,z]=card.w;id('fcS').innerHTML
 const rate=ok=>{const k=card.w[0],c=S.cards[k]||{l:0};S.cards[k]={l:ok?Math.min(5,c.l+1):0,t:Date.now()};save();nextCard()};
 id('fcYes').onclick=()=>rate(true);id('fcNo').onclick=()=>rate(false);nextCard();
 
-/* ================= 自測 ================= */
+/* ================= 自測：選擇題、計算題 ================= */
 {
-const box=id('qz');let list,i,bad;
+const box=id('qz'),kind=id('qzKind'),chs=id('qzCh');let mode='mix',ch='heart',only='',list,i,bad,last=null,ok=0,did=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-function start(){list=shuffle(QUIZ);i=0;bad=[];ask()}
-function ask(){const q=list[i],o=el('div','opt'),done=(b,t)=>{const ok=t===q.a;$$('button',o).forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(!ok){b.classList.add('no');bad.push(q)}
-    const e=el('div','ex'),n=el('button','nx',i<list.length-1?'下一題':'看結果');e.append(el('p','',(ok?'答對了。':'正確答案是「'+q.a+'」。')+q.e));n.onclick=()=>{i++;i<list.length?ask():end()};e.append(n);box.append(e);e.setAttribute('role','status');n.focus({preventScroll:true})};
+const btn=(x,f,alt)=>{const b=el('button','nx'+(alt?' alt':''),x);b.type='button';b.onclick=f;return b};
+const row=(...b)=>{const r=el('div','row');r.append(...b);return r};
+const inCh=k=>QUIZ.filter(q=>q.c===k),keys=[...new Set(QUIZ.map(q=>q.c))],calcs=[...new Set(CALC.map(q=>q.c))];
+function chips(){chs.hidden=mode==='mix';if(mode==='mix')return;
+  chs.innerHTML=(mode==='calc'?`<button data-c="">全部</button>`:'')+(mode==='calc'?calcs:keys).map(k=>{const r=mode==='ch'&&S.qz[k];return`<button data-c="${k}">${CH[k]}${r?` ${r.s}/${r.n}`:''}</button>`}).join('');
+  press(chs,$(`[data-c="${mode==='ch'?ch:only}"]`,chs))}
+function start(){press(kind,$(`[data-k=${mode}]`,kind));chips();if(mode==='calc'){ok=did=0;return calc()}
+  list=mode==='mix'?shuffle(keys.map(k=>shuffle(inCh(k))[0])):shuffle(inCh(ch));i=0;bad=[];ask()}
+function ask(){const q=list[i],o=el('div','opt'),done=(b,t)=>{const yes=t===q.a;$$('button',o).forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(!yes){b.classList.add('no');bad.push(q)}
+    const e=el('div','ex'),n=btn(i<list.length-1?'下一題':'看結果',()=>{i++;i<list.length?ask():end()});e.append(el('p','',(yes?'答對了。':'正確答案是「'+q.a+'」。')+q.e),n);box.append(e);e.setAttribute('role','status');n.focus({preventScroll:true})};
   shuffle([q.a,...q.w]).forEach(t=>{const b=el('button','',t);b.onclick=()=>done(b,t);o.append(b)});
   box.replaceChildren(el('div','ref',`第 ${i+1}／${list.length} 題，出自「${CH[q.c]}」`),el('p','q',q.q),o)}
-function end(){const s=list.length-bad.length;if(!S.best||s>S.best.s){S.best={s,t:Date.now()};save()}
-  const a=el('button','nx','再做一次');a.onclick=start;const r=[el('div','score',`${s}/${list.length}`),el('p','',s===list.length?'全部答對。可以去翻 OpenStax 的章末題了。':'答錯的題目，回對應的章節再看一次：')];
+function end(){const n=list.length,s=n-bad.length,t=Date.now();
+  if(mode==='mix'){if(!S.best||s/n>S.best.s/(S.best.n||12))S.best={s,n,t}}else{const o=S.qz[ch];if(!o||s/n>=o.s/o.n)S.qz[ch]={s,n,t}}save();chips();
+  const r=[el('div','score',`${s}/${n}`),el('p','',s===n?'全部答對。':'答錯的題目，回對應的章節再看一次：')];
   if(bad.length){const u=el('ul','wrong');bad.forEach(q=>{const l=el('li'),k=el('a','',CH[q.c]);k.href='#'+q.c;l.append(k,'：'+q.q);u.append(l)});r.push(u)}
-  if(S.best)r.push(el('p','ref',`最好成績 ${S.best.s}／${QUIZ.length}`));box.replaceChildren(...r,a)}
+  if(mode==='mix'){r.push(el('p','ref',`最好成績 ${S.best.s}／${S.best.n||12}`),row(btn('換一組題目',start)))}
+  else{const nx=keys[(keys.indexOf(ch)+1)%keys.length],b=[btn('再做一次',start)];if(calcs.includes(ch))b.push(btn('這章的計算題',()=>{mode='calc';only=ch;start()},1));b.push(btn(`下一章：${CH[nx]}`,()=>{ch=nx;start()},1));r.push(row(...b))}
+  box.replaceChildren(...r)}
+/* 計算題：數字隨機，誤差 2% 以內算對 */
+function calc(same){const pool=CALC.filter(x=>!only||x.c===only),t=same?last:(shuffle(pool.length>1?pool.filter(x=>x!==last):pool))[0];last=t;const q=t.mk(),f=el('form','cal'),l=el('label'),inp=el('input'),go=el('button','nx','對答案');
+  inp.inputMode='decimal';inp.autocomplete='off';inp.setAttribute('aria-label','答案，單位 '+(q.u||'無'));l.append(inp,el('span','',q.u));f.append(l,go);
+  f.onsubmit=e=>{e.preventDefault();const v=parseFloat(inp.value.replace(/[０-９．－]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/−/g,'-').replace(/[,，\s]/g,''));if(!isFinite(v)){inp.focus();return}
+    const yes=Math.abs(Math.abs(v)-q.a)<=Math.max(q.a*.02,.51*10**-q.d);did++;if(yes)ok++;inp.disabled=go.disabled=true;go.hidden=true;
+    const x=el('div','ex'),more=btn('換一題',()=>calc());x.setAttribute('role','status');x.append(el('p','',(yes?'對。':`答案是 ${q.a.toFixed(q.d)}${q.u?' '+q.u:''}。`)+q.s),el('p','ref',`這次做了 ${did} 題，對 ${ok} 題`),row(more,btn('同一題，換數字',()=>calc(1),1)));box.append(x);more.focus({preventScroll:true})};
+  box.replaceChildren(el('div','ref',`${t.n}，出自「${CH[t.c]}」`),el('p','q',q.q),f)}
+kind.onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.k;start()}};
+chs.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(mode==='ch')ch=b.dataset.c;else only=b.dataset.c;start()};
+$$('[data-qz]').forEach(b=>b.onclick=()=>{mode='ch';ch=b.dataset.qz;start();id('quiz').scrollIntoView({behavior:calm?'auto':'smooth'})});
 start();
 }
 paint();

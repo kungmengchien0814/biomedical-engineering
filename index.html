@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>人體規格書｜醫學工程互動教材</title>
-<meta name="description" content="寫給工程背景、準備念醫工所的人：可以旋轉、點選的 3D 人體，加上心臟、神經、關節受力、植入物材料、血流的互動模型，還有醫學英文字卡和自測題。">
+<meta name="description" content="寫給工程背景、準備念醫工所的人：可以旋轉、點選的 3D 人體，加上心臟、神經、肌肉、呼吸、腎臟、關節受力、植入物材料、血流的互動模型，還有醫學英文字卡、選擇題和計算題。">
 <link rel="canonical" href="https://kungmengchien.uk/biomedical-engineering/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="人體規格書｜醫學工程互動教材">
-<meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、關節受力、植入物材料、血流，都可以自己動手調。">
+<meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、肌肉、呼吸、腎臟、關節受力、材料、血流，都可以自己動手調。">
 <meta property="og:url" content="https://kungmengchien.uk/biomedical-engineering/">
-<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261225-3">
+<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261225-4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#0a3b47" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/font.css?v=20261225-3">
+<link rel="stylesheet" href="css/font.css?v=20261225-4">
 <style>
 /* 設計規則：深青色區塊＝可以動手操作；白底＝閱讀。象牙白＝骨頭與選取狀態，珊瑚紅＝力、血、重點。 */
 :root{--t:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light dark;
@@ -95,7 +95,7 @@ h1{font-size:clamp(50px,14.6vw,104px);line-height:1}
   <div class="desk">
     <div class="tools">
       <div class="row" id="views"><button data-v="full">全身</button><button data-v="up" aria-pressed="true">上半身</button><button data-v="low">下半身</button><button data-v="flip">背面</button></div>
-      <div class="row"><button id="tMus" aria-pressed="true">肌肉</button><button id="tHeart" aria-pressed="false">心臟</button><button id="ask">考我</button><select id="find" aria-label="找部位"><option value="">找部位</option></select></div>
+      <div class="row"><button id="tMus" aria-pressed="true">肌肉</button><button id="tHeart" aria-pressed="false">內臟</button><button id="ask">考我</button><select id="find" aria-label="找部位"><option value="">找部位</option></select></div>
     </div>
     <div class="card" id="card" aria-live="polite">
       <div class="d" id="cName">點一塊骨頭或肌肉</div>
@@ -137,6 +137,9 @@ h1{font-size:clamp(50px,14.6vw,104px);line-height:1}
 @media(min-width:760px){.gl dl{grid-template-columns:1fr 1fr;column-gap:48px}}
 .ref{font-size:14.5px;line-height:1.7;color:var(--ink2);margin-top:26px}.ref a{color:inherit}
 .fin{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}.fin button{border-color:var(--ink);font-size:16px}.fin button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig{display:block;width:min(100%,340px);height:auto;margin:0 auto}
+@media(max-width:899px){.fig{width:min(68%,260px)}.fig.tall{width:min(52%,190px)}}
+@media(min-width:900px){.fig.tall{width:250px}}
 /* 操作面板 */
 .panel{display:grid;gap:26px}
 @media(min-width:900px){.panel{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px 56px;align-items:start}}
@@ -151,14 +154,15 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .out div{border-top:1.5px solid var(--rule);padding-top:9px}.out dt{font-size:15px;line-height:1.35;color:var(--on2)}.out dd{margin:0;font:400 38px/1.08 var(--d)}.out dd small{font:15px/1 "Noto Sans TC","PingFang TC",sans-serif;color:var(--on2);margin-left:5px}
 @media(max-width:899px){
 .panel{gap:14px}.ctl{gap:0;margin-bottom:5px}.ctl input{height:36px;margin-top:-1px}.ctl output{font-size:24px}
-.out.one{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.out.one div{padding-top:5px}.out.one dt{font-size:14px;white-space:nowrap}.out.one dd{font-size:26px;white-space:nowrap}.out.one dd small{font-size:13px;margin-left:3px}.out.one .wide{display:none}}
+.out.one{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.out.one div{padding-top:5px}.out.one dt{font-size:14px;white-space:nowrap}.out.one dd{font-size:26px;white-space:nowrap}.out.one dd small{font-size:13px;margin-left:3px}.out.one .wide{display:none}.out.tri{gap:10px}.out.tri div{padding-top:5px}.out.tri dt{font-size:14px;line-height:1.3}.out.tri dd{font-size:29px}.out.tri dd small{font-size:13px;margin-left:3px}}
 @media(min-width:900px){.out .thin{display:none}}
+.out.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.two.mid{align-items:center}
 .hint{line-height:1.7;color:var(--on)}.note{font-size:14.5px;line-height:1.7;color:var(--on2)}
-.eq{display:block;color:var(--on);font-size:16px;margin:5px 0;white-space:nowrap}.nb{white-space:nowrap}
+.eq{display:block;font-size:16px;margin:5px 0;white-space:nowrap}.field .eq{color:var(--on)}.nb{white-space:nowrap}
 svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto Sans TC","PingFang TC",sans-serif;fill:var(--on2)}svg.ch .t{font:400 18px/1 var(--d)}
 </style>
 <nav class="toc" id="toc" aria-label="章節">
-  <a href="#structure"><b>構造</b><span>解剖學</span></a><a href="#heart"><b>心臟</b><span>生理學</span></a><a href="#nerve"><b>神經</b><span>生理學</span></a><a href="#feedback"><b>回授</b><span>生理學</span></a><a href="#force"><b>受力</b><span>生物力學</span></a><a href="#material"><b>材料</b><span>生醫材料</span></a><a href="#flow"><b>血流</b><span>生物流體</span></a><a href="#rules"><b>上市</b><span>醫工概論</span></a><a href="#words"><b>字根</b><span>醫學英文</span></a><a href="#quiz"><b>自測</b><span>十二題</span></a>
+  <a href="#structure"><b>構造</b><span>解剖學</span></a><a href="#heart"><b>心臟</b><span>生理學</span></a><a href="#nerve"><b>神經</b><span>生理學</span></a><a href="#muscle"><b>肌肉</b><span>生理學</span></a><a href="#lung"><b>呼吸</b><span>生理學</span></a><a href="#kidney"><b>腎臟</b><span>生理學</span></a><a href="#feedback"><b>回授</b><span>生理學</span></a><a href="#force"><b>受力</b><span>生物力學</span></a><a href="#material"><b>材料</b><span>生醫材料</span></a><a href="#flow"><b>血流</b><span>生物流體</span></a><a href="#rules"><b>上市</b><span>醫工概論</span></a><a href="#words"><b>字根</b><span>醫學英文</span></a><a href="#quiz"><b>自測</b><span>選擇、計算</span></a>
 </nav>
 
 <main>
@@ -221,13 +225,13 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 </section>
 <section class="band end">
   <p class="ref">資料：OpenStax《Anatomy and Physiology》<a href="https://openstax.org/books/anatomy-and-physiology/pages/7-1-divisions-of-the-skeletal-system">7.1 骨骼系統</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/9-4-synovial-joints">9.4 滑液關節</a></p>
-  <div class="fin"><button data-done="structure">這章讀完了</button><button data-gl="structure">這章的英文詞彙</button></div>
+  <div class="fin"><button data-done="structure">這章讀完了</button><button data-qz="structure">這章的題目</button><button data-gl="structure">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 心臟 ================= -->
 <style>
 .lvC{display:grid;gap:12px}
-@media(min-width:900px){.lvC{grid-row:1/3;grid-column:2;gap:18px}.lv{gap:14px 56px}.lvK{order:2}}
+@media(min-width:900px){.lvC{gap:18px}.lv .lvC{grid-row:1/3;grid-column:2}.lv{gap:14px 56px}.lvK{order:2}}
 </style>
 <section class="band field" id="heart">
   <div class="two" style="align-items:center">
@@ -276,7 +280,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     </div>
   </div>
   <p class="ref">資料：<a href="https://openstax.org/books/anatomy-and-physiology/pages/19-4-cardiac-physiology">OpenStax 19.4 心臟生理</a>（休息值）、<a href="https://arxiv.org/pdf/2403.00177">arXiv 2403.00177 附錄 A</a>（模型方程式與參數）</p>
-  <div class="fin"><button data-done="heart">這章讀完了</button><button data-gl="heart">這章的英文詞彙</button></div>
+  <div class="fin"><button data-done="heart">這章讀完了</button><button data-qz="heart">這章的題目</button><button data-gl="heart">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 神經 ================= -->
@@ -300,6 +304,8 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <h3>你會量到的電</h3>
       <p>強度超過門檻以後，再大的刺激也只換來差不多高的尖峰，所以神經用發射頻率表示強弱，很像脈波頻率調變。</p>
       <p>心電圖、肌電圖、腦電圖都是在體表量許多細胞電活動加起來的結果。訊號很小：腦電圖是微伏等級，心電圖約一毫伏，所以醫用電子課會花很多時間在差動放大、共模雜訊和濾波。</p>
+      <h3 style="margin-top:34px">濃度差就是電池</h3>
+      <p>膜兩邊的離子濃度不同，就像一顆電池。一價正離子在體溫下的電壓，用能斯特方程式算：<span class="eq">E = 61.5 × log₁₀(外 ÷ 內) mV</span>鉀大約 −95，鈉大約 +60。靜止電位停在 −70 附近，因為平常打開的大多是鉀通道。</p>
     </div>
     <dl class="spec">
       <div><dt>靜止膜電位</dt><dd>−70<small>mV</small></dd></div>
@@ -310,7 +316,186 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     </dl>
   </div>
   <p class="ref">資料：<a href="https://openstax.org/books/anatomy-and-physiology/pages/12-4-the-action-potential">OpenStax 12.4 動作電位</a>、<a href="https://neuronaldynamics.epfl.ch/online/Ch2.S2.html">Neuronal Dynamics 第 2 章</a>（EPFL，模型方程式）</p>
-  <div class="fin"><button data-done="nerve">這章讀完了</button><button data-gl="nerve">這章的英文詞彙</button></div>
+  <div class="fin"><button data-done="nerve">這章讀完了</button><button data-qz="nerve">這章的題目</button><button data-gl="nerve">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 肌肉 ================= -->
+<section class="band field" id="muscle">
+  <h2>肌肉也有扭力轉速曲線</h2>
+  <p>肌肉最小的工作單位叫肌節，長度大約 2 微米。粗細兩種肌絲互相滑動，肌絲本身不變短，重疊變多，肌節就縮短。一條肌纖維由很多肌節頭尾相接。</p>
+  <p>神經的動作電位傳進肌纖維，鈣離子就放出來，讓細肌絲露出接點。粗肌絲上的橫橋抓上去拉一把，大約拉 10 奈米。要放手得接上一個新的 ATP，然後再抓下一個。</p>
+  <p>拉滑桿，找出最有力的長度。</p>
+  <div class="panel" style="margin-top:22px">
+    <svg class="ch" id="flS" height="340" role="img" aria-label="上面是肌節裡粗細肌絲重疊的樣子，下面是出力對長度的曲線"></svg>
+    <div>
+      <dl class="out" id="flOut" style="margin-bottom:14px"></dl>
+      <label class="ctl"><span>肌節長度<output id="slO"></output></span><input type="range" id="sl" min="1.3" max="3.7" step="0.05" value="2.9"></label>
+      <p class="hint" id="flSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">曲線照青蛙單一肌纖維的實驗畫（Gordon、Huxley、Julian，1966）。人的細肌絲比較長，理論上最有力的長度在 2.64 到 2.81 微米。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>拉得越快，力氣越小</h3>
+  <p>橫橋要一點時間才抓得上去。肌肉縮得越快，同一時間抓住的橫橋越少，出的力就越小。這跟馬達的扭力轉速曲線是同一種圖，差別在直流馬達是直線，肌肉是往下凹的曲線。</p>
+  <div class="panel" style="margin-top:18px">
+    <svg class="ch" id="fvS" height="290" role="img" aria-label="出力和功率對縮短速度的曲線"></svg>
+    <div>
+      <dl class="out" id="fvOut" style="margin-bottom:14px"></dl>
+      <label class="ctl"><span>縮短速度<output id="vsO"></output></span><input type="range" id="vs" min="0" max="100" step="1" value="60"></label>
+      <p class="hint" id="fvSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">希爾方程式，曲率常數取 0.25：<span class="eq">力 = (1 − v) ÷ (1 + 4v)</span>v 是縮短速度占最快速度的比例，力是占最大等長力的比例。這裡只畫縮短的情況。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>要更大力，神經有兩招</h3>
+      <p>一個運動神經元加上它管的所有肌纖維，叫一個運動單位。轉眼球的肌肉，一個單位只管六條左右的纖維；大腿和背部可以管上千條。所以眼睛轉得精細，大腿力氣大。</p>
+      <p>第一招是徵召更多運動單位，小的先上，大的後上。第二招是提高放電頻率，讓一次次的抽動疊在一起。肌電圖量到的，就是這些放電加起來的結果。</p>
+      <h3 style="margin-top:34px">肌肉的規格看兩個數字</h3>
+      <p>肌節並聯越多，力越大；串聯越多，縮得越快，行程也越長。所以估肌力看生理橫截面積（PCSA），估速度和行程看肌纖維長度。跟電池一樣，並聯加電流，串聯加電壓。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>最有力的肌節長度，青蛙</dt><dd>2.05–2.2<small>µm</small></dd></div>
+      <div><dt>人，理論值</dt><dd>2.64–2.81<small>µm</small></dd></div>
+      <div><dt>橫橋拉一次的距離</dt><dd>10<small>nm</small></dd></div>
+      <div><dt>不完全強直的力，和單次抽動比</dt><dd>3–4<small>倍</small></dd></div>
+      <div><dt>磷酸肌酸能撐多久</dt><dd>15<small>秒</small></dd></div>
+    </dl>
+  </div>
+  <p class="ref">資料：<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation">OpenStax 10.3 肌纖維收縮</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/10-4-nervous-system-control-of-muscle-tension">10.4 神經控制肌張力</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/5921536/">Gordon 等 1966</a>（長度和力）、<a href="https://hdl.handle.net/2376/106248">J. Biomech. 2009</a>（人的肌節）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3840917/">J. Gen. Physiol. 2013</a>（希爾方程式）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051/">Ward 等 2009</a>（橫截面積和纖維長度）</p>
+  <div class="fin"><button data-done="muscle">這章讀完了</button><button data-qz="muscle">這章的題目</button><button data-gl="muscle">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 呼吸 ================= -->
+<section class="band field" id="lung">
+  <div class="two mid">
+    <div>
+      <h2>肺是一個電阻加一個電容</h2>
+      <p>吸氣時橫膈往下拉，胸腔變大，肺裡的壓力比外面低一點點，空氣就自己流進來。平靜吐氣不用出力，撐開的肺會像氣球一樣自己縮回去。</p>
+      <p>氣道有阻力，肺有順應性，兩個串起來就是電路學的 RC 電路：壓力像電壓，流量像電流，肺裡的氣量像電荷。加護病房的呼吸器，螢幕上顯示的「阻力」和「順應性」就是這兩個元件。</p>
+    </div>
+    <img src="img/lung.webp" width="680" height="1122" loading="lazy" alt="肺與橫膈的模型。畫面左邊是完整的右肺，右邊的左肺做成透明，看得到支氣管分支" class="fig">
+  </div>
+  <div class="row" id="rcPre" style="margin:26px 0 18px"><button data-p="ok" aria-pressed="true">正常的肺</button><button data-p="ards">肺變硬 ARDS</button><button data-p="copd">氣道變窄 COPD</button></div>
+  <div class="panel">
+    <svg class="ch" id="rcS" height="330" role="img" aria-label="肺裡的氣量和流量隨時間的變化"></svg>
+    <div class="lvC one">
+      <dl class="out one" id="rcOut"></dl>
+      <div class="lvK">
+      <label class="ctl"><span>順應性 compliance<output id="cCO"></output></span><input type="range" id="cC" min="15" max="100" step="1" value="54"></label>
+      <label class="ctl"><span>阻力 resistance<output id="cRO"></output></span><input type="range" id="cR" min="4" max="40" step="1" value="13"></label>
+      <label class="ctl"><span>每分鐘幾次<output id="cFO"></output></span><input type="range" id="cF" min="8" max="35" step="1" value="15"></label>
+      <label class="ctl"><span>推動壓力<output id="cPO"></output></span><input type="range" id="cP" min="5" max="30" step="1" value="12"></label>
+      </div>
+      <p class="hint" id="rcSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">模型是病人完全放鬆、由呼吸器用固定壓力打氣，吸氣占三分之一，吐氣占三分之二。三組按鈕用加護病房病人的量測中位數（Arnal 等 2018），阻力包含氣管內管。真實的肺每一區不一樣，這裡當成一顆氣球。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>血氧低於 90% 就要緊張</h3>
+  <p>血裡的氧幾乎都搭在血紅素上，直接溶在血漿裡的只有 1.5% 左右。血紅素抓氧的曲線不是直的：氧分壓高的時候很平，掉到 60 mmHg 以下就直直往下滑。</p>
+  <div class="panel" style="margin-top:18px">
+    <svg class="ch" id="odS" height="290" role="img" aria-label="血氧飽和度對氧分壓的曲線"></svg>
+    <div>
+      <dl class="out" id="odOut" style="margin-bottom:14px"></dl>
+      <label class="ctl"><span>血液的氧分壓<output id="poO"></output></span><input type="range" id="po" min="10" max="110" step="1" value="100"></label>
+      <p class="hint" id="odSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">曲線用 Severinghaus 1979 年的公式，條件是 37 °C、pH 7.4。肌肉一熱、一酸，曲線會往右移，同樣的氧分壓下血紅素放掉更多氧，叫波耳效應。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>不是每一口氣都用得到</h3>
+      <p>吸進來的 500 mL 裡，大約有 150 mL 停在氣管和支氣管，沒碰到肺泡就被吐出去，這段叫死腔。真正有用的是肺泡通氣量：<span class="eq">(潮氣量 − 死腔) × 每分鐘次數</span></p>
+      <p>同樣每分鐘 6 公升，淺而快的呼吸浪費在死腔的比較多，慢而深的比較划算。</p>
+      <h3 style="margin-top:34px">呼吸也在調酸鹼</h3>
+      <p>二氧化碳大約七成變成碳酸氫根溶在血裡，兩成接在血紅素上，剩下的直接溶解。多呼出二氧化碳，血液就變得比較鹼；憋氣則相反。所以換氣量是身體調酸鹼的一個旋鈕，反應只要幾分鐘。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>潮氣量</dt><dd>500<small>mL</small></dd></div>
+      <div><dt>死腔</dt><dd>150<small>mL</small></dd></div>
+      <div><dt>成人每分鐘呼吸</dt><dd>12–18<small>次</small></dd></div>
+      <div><dt>全肺容量，男、女</dt><dd>6、4.2<small>L</small></dd></div>
+      <div><dt>肺泡的氧分壓</dt><dd>104<small>mmHg</small></dd></div>
+      <div><dt>回到心臟的血，氧分壓</dt><dd>40<small>mmHg</small></dd></div>
+      <div><dt>正常血氧飽和度</dt><dd>95–99<small>%</small></dd></div>
+    </dl>
+  </div>
+  <p class="ref">資料：OpenStax <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing">22.3 呼吸過程</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange">22.4 氣體交換</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases">22.5 氣體運送</a>、<a href="https://doi.org/10.4187/respcare.05775">Arnal 等 2018</a>（阻力和順應性）、<a href="https://www.statpearls.com/point-of-care/24497">StatPearls</a>（死腔）、<a href="https://www.imagwiki.nibib.nih.gov/physiome/jsim/models/webmodel/NSR/hboseveringhaus">Severinghaus 公式</a></p>
+  <div class="fin"><button data-done="lung">這章讀完了</button><button data-qz="lung">這章的題目</button><button data-gl="lung">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 腎臟 ================= -->
+<style>
+.wb{margin:18px 0 0;display:grid;border-top:2.5px solid var(--ink)}.wb div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:8px 0 10px;border-bottom:1px solid var(--line);line-height:1.35}
+.wb b{font:400 25px/1 var(--d)}.wb i{grid-column:1/-1;height:13px;border-radius:2px;background:linear-gradient(90deg,transparent var(--a),var(--c,light-dark(#0b4f5e,#6fb3bf)) 0 var(--b),transparent 0),light-dark(#eaf0f1,#12313a)}
+</style>
+<section class="band field" id="kidney">
+  <div class="two mid">
+    <div>
+      <h2>腎臟先全部濾掉，再把要的撿回來</h2>
+      <p>血液先流過一團微血管，叫腎絲球。水和小分子被壓過濾網，血球和大部分蛋白質留在血裡。一天濾出 180 公升，是全身血量的三十幾倍。後面的小管再撿回 99%，只剩一到兩公升變成尿。</p>
+      <p>推動過濾的力其實很小：血壓往外推，囊裡的水壓和血漿蛋白的滲透壓往回拉，相減只剩 10 mmHg。先猜一次：血壓那一項只少 5，過濾量會少多少？</p>
+    </div>
+    <img src="img/kidney.webp" width="460" height="955" loading="lazy" alt="兩顆腎臟、腎上腺、腎動靜脈、輸尿管和膀胱的模型" class="fig tall">
+  </div>
+  <div class="panel" style="margin-top:24px">
+    <svg class="ch" id="gfS" height="190" role="img" aria-label="腎絲球的三個壓力相減，剩下淨過濾壓"></svg>
+    <div>
+      <dl class="out tri" id="gfOut" style="margin-bottom:14px"></dl>
+      <label class="ctl"><span>腎絲球血壓，往外推<output id="gPO"></output></span><input type="range" id="gP" min="40" max="70" step="1" value="55"></label>
+      <label class="ctl"><span>囊內壓，往回推<output id="gBO"></output></span><input type="range" id="gB" min="10" max="35" step="1" value="15"></label>
+      <label class="ctl"><span>膠體滲透壓，往回拉<output id="gOO"></output></span><input type="range" id="gO" min="20" max="40" step="1" value="30"></label>
+      <p class="hint" id="gfSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">過濾率 = 過濾係數 × 淨過濾壓。係數取 12.5，讓 10 mmHg 剛好對到課本的 125 mL/min。真正的腎臟會自己調小動脈的口徑，血壓變動時過濾率不會差這麼多。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>洗腎機是一台逆流熱交換器</h3>
+  <p>血液和透析液隔著一層薄膜，尿素從濃的一邊跑到淡的一邊。讓兩邊反方向流，整條管子都能保持濃度差，跟熱交換器用逆流是同一個道理。按「順流」比比看。</p>
+  <div class="row" id="hdSel" style="margin:4px 0 16px"><button data-m="counter" aria-pressed="true">逆流</button><button data-m="co">順流</button></div>
+  <div class="panel">
+    <svg class="ch" id="hdS" height="300" role="img" aria-label="血液和透析液的尿素濃度沿著透析器的變化"></svg>
+    <div class="lvC one">
+      <dl class="out tri" id="hdOut"></dl>
+      <div class="lvK">
+      <label class="ctl"><span>血流量<output id="qbO"></output></span><input type="range" id="qb" min="150" max="450" step="10" value="300"></label>
+      <label class="ctl"><span>透析液流量<output id="qdO"></output></span><input type="range" id="qd" min="200" max="800" step="20" value="500"></label>
+      <label class="ctl"><span>洗多久<output id="htO"></output></span><input type="range" id="ht" min="2" max="8" step="0.5" value="4"></label>
+      </div>
+      <p class="hint" id="hdSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">透析器的質傳係數 K₀A 取 800 mL/min，病人體重 70 公斤，體內水分取 55%。沒算洗腎時新產生的尿素和脫掉的水，所以真實的下降比例會低一點：Kt/V 1.2 在臨床上大約對到 65%。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>180 公升怎麼剩下一到兩公升</h3>
+      <div class="wb" id="wb"></div>
+      <p style="margin-top:20px">亨利氏環是兩段反方向流的管子靠在一起，靠主動搬鹽把腎臟深處弄得很鹹，濃度從 300 升到 1200 mOsm/kg。集尿管從這裡穿過，抗利尿激素（ADH）打開水通道，水就被鹽吸回去，尿變少、變濃。</p>
+    </div>
+    <div>
+      <h3>怎麼量腎功能</h3>
+      <p>看清除率：每分鐘有多少血漿被清得乾乾淨淨。量尿裡的濃度 U、尿流量 V 和血漿濃度 P：<span class="eq">清除率 = U × V ÷ P</span>選一個會被濾掉、又不會被撿回來的物質，清除率就等於腎絲球過濾率。臨床上常用肌酸酐來估。</p>
+      <dl class="spec" style="margin-top:22px">
+        <div><dt>腎絲球過濾率，男、女</dt><dd>125、105<small>mL/min</small></dd></div>
+        <div><dt>流進腎臟的血</dt><dd>1<small>L/min，心輸出量的兩成</small></dd></div>
+        <div><dt>淨過濾壓</dt><dd>10<small>mmHg</small></dd></div>
+        <div><dt>血糖超過多少會漏到尿裡</dt><dd>200<small>mg/dL</small></dd></div>
+        <div><dt>每週洗三次，每次 Kt/V 的目標</dt><dd>1.4<small>最少 1.2</small></dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="ref">資料：OpenStax <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/25-5-physiology-of-urine-formation">25.5 尿的形成</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/25-6-tubular-reabsorption">25.6 小管再吸收</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/26498416/">KDOQI 2015 血液透析指引</a>（Kt/V）、<a href="https://repository.niddk.nih.gov/publications/3039">Leypoldt 等 1997</a>（透析器的 K₀A）、<a href="https://www.ncbi.nlm.nih.gov/books/NBK507821/">StatPearls</a>（清除率）</p>
+  <div class="fin"><button data-done="kidney">這章讀完了</button><button data-qz="kidney">這章的題目</button><button data-gl="kidney">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 回授 ================= -->
@@ -338,10 +523,11 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="row" id="lpSel"><button data-l="bp" aria-pressed="true">血壓</button><button data-l="bg">血糖</button><button data-l="bt">體溫</button></div>
   <div class="loop" id="loop"></div>
   <p class="hint" id="lpSay" style="margin-top:22px"></p>
+  <p class="note" id="lpNote" style="margin-top:18px">平均動脈壓怎麼來：<span class="nb">舒張壓 + (收縮壓 − 舒張壓) ÷ 3</span>，120／80 就是 93 mmHg。舒張期比收縮期長，所以靠近舒張壓。</p>
 </section>
 <section class="band end">
-  <p class="ref">資料：<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis">OpenStax 1.5 恆定</a></p>
-  <div class="fin"><button data-done="feedback">這章讀完了</button><button data-gl="feedback">這章的英文詞彙</button></div>
+  <p class="ref">資料：OpenStax <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis">1.5 恆定</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance">20.2 血壓</a>（平均動脈壓）</p>
+  <div class="fin"><button data-done="feedback">這章讀完了</button><button data-qz="feedback">這章的題目</button><button data-gl="feedback">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 受力 ================= -->
@@ -392,7 +578,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     </dl>
   </div>
   <p class="ref">資料：<a href="https://openstax.org/books/college-physics-2e/pages/9-6-forces-and-torques-in-muscles-and-joints">OpenStax《College Physics 2e》9.6</a>、<a href="https://eprints.soton.ac.uk/348485/">Bergmann 等 2001</a>（體內量測）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5489758/">EFORT Open Reviews 2017 表 1</a>（各動作整理，絆倒的數字來自 Bergmann 2004）</p>
-  <div class="fin"><button data-done="force">這章讀完了</button><button data-gl="force">這章的英文詞彙</button></div>
+  <div class="fin"><button data-done="force">這章讀完了</button><button data-qz="force">這章的題目</button><button data-gl="force">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 材料 ================= -->
@@ -401,7 +587,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 .mods div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline;padding:7px 0 9px;line-height:1.3;position:relative}
 .mods b{font:700 17px/1.3 var(--t)}.mods span+b{font:400 23px/1.1 var(--d)}.mods span{font-size:14.5px;color:var(--ink2)}
 .mods i{grid-column:1/-1;height:14px;position:relative;background:light-dark(#eaf0f1,#12313a);border-radius:2px;overflow:clip}
-.mods i::before{content:"";position:absolute;inset:0 auto 0 var(--a);width:var(--z);min-width:7px;background:var(--c,var(--field));border-radius:2px}
+.mods i::before{content:"";position:absolute;inset:0 auto 0 var(--a);width:var(--z);min-width:7px;background:var(--c,light-dark(#0b4f5e,#6fb3bf));border-radius:2px}
 .mods i::after{content:"";position:absolute;top:0;bottom:0;left:var(--l0);width:var(--l1);background:light-dark(rgba(184,31,42,.2),rgba(255,141,132,.26));border-inline:1.5px solid var(--red)}
 .axis{position:relative;height:22px;font-size:14px;color:var(--ink2);line-height:1.3}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
 .eps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}.eps li{border:1.5px dashed rgba(255,255,255,.3);border-radius:4px;padding:5px 11px;line-height:1.45;color:var(--on2)}.eps li.on{background:var(--bone);border:1.5px solid var(--bone);color:var(--dark)}
@@ -449,7 +635,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     <p>多孔鈦、晶格結構和低模數的 β 型鈦合金，都是為了把整體剛性往骨頭拉近。積層製造讓孔洞大小可以設計，骨頭還能長進去，這是目前骨科植入物很熱的方向。</p></div>
   </div>
   <p class="ref">資料：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812334/">Bioactive Materials 2019 表 1</a>（金屬與皮質骨）、<a href="https://www.mdpi.com/2504-477X/4/4/191">J. Compos. Sci. 2020, 4, 191</a>（高分子）、<a href="https://ame.nd.edu/research-legacy/faculty-research-labs/rroeder/publications/publication-pdf/2008%20JOM%20Roeder.pdf">Roeder 等 2008</a>（海綿骨）、<a href="https://www.fda.gov/medical-devices/biocompatibility-assessment-resource-center/biocompatibility-evaluation-endpoints-device-category">美國 FDA 生物相容性評估項目</a></p>
-  <div class="fin"><button data-done="material">這章讀完了</button><button data-gl="material">這章的英文詞彙</button></div>
+  <div class="fin"><button data-done="material">這章讀完了</button><button data-qz="material">這章的題目</button><button data-gl="material">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 血流 ================= -->
@@ -479,7 +665,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     </dl>
   </div>
   <p class="ref">資料：<a href="https://www.vhlab.umn.edu/atlas/physiology-tutorial/blood-flow.shtml">明尼蘇達大學心臟圖譜</a>（泊肅葉定律）、<a href="https://www.andrew.cmu.edu/course/_42-101.jalang/CourseNotes/Intro%20BME%20S05%20notes%20topic%208.pdf">卡內基美隆大學醫工導論講義 8</a>（雷諾數）</p>
-  <div class="fin"><button data-done="flow">這章讀完了</button><button data-gl="flow">這章的英文詞彙</button></div>
+  <div class="fin"><button data-done="flow">這章讀完了</button><button data-qz="flow">這章的題目</button><button data-gl="flow">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 上市 ================= -->
@@ -526,7 +712,7 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
     <div><dt>可用性工程</dt><dd>IEC 62366-1</dd></div>
   </dl>
   <p class="ref">資料：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=L0030120">醫療器材分類分級管理辦法</a>（全國法規資料庫）、<a href="https://mohw.gov.tw/cp-16-84147-1.html">衛福部：血管支架</a>、<a href="https://mohw.gov.tw/cp-16-21480-1.html">衛福部：爬梯機改列第一等級</a></p>
-  <div class="fin"><button data-done="rules">這章讀完了</button><button data-gl="rules">這章的英文詞彙</button></div>
+  <div class="fin"><button data-done="rules">這章讀完了</button><button data-qz="rules">這章的題目</button><button data-gl="rules">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 字根 ================= -->
@@ -549,6 +735,7 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
   </div>
   <div class="meter"><i id="fcM"></i></div>
   <p class="note" id="fcN"></p>
+  <div class="row" style="margin-top:18px"><button data-qz="words">字根的選擇題</button></div>
 </section>
 
 <section class="band" id="vocab">
@@ -563,10 +750,14 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
 .opt button{text-align:left;border-color:var(--ink2);padding:11px 15px;line-height:1.5;color:var(--ink);background:none;opacity:1}
 .opt button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}.opt button.no{border:2px solid var(--red);color:var(--red);text-decoration:line-through}
 .qz .ex{margin-top:18px;border-top:2.5px solid var(--ink);padding-top:12px}.qz .nx{margin-top:16px;border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.cal{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cal label{display:flex;align-items:center;gap:10px;font-size:17px}.cal input{width:8.5em;min-height:48px;border:1.5px solid var(--ink2);border-radius:4px;background:none;padding:0 12px;font:400 25px/1 var(--d)}.cal .nx{margin:0}
+.qz .row{margin-top:16px}.qz .nx.alt{background:none;color:var(--ink)}.qz .row .nx{margin-top:0}
 .score{font:400 clamp(70px,20vw,120px)/1 var(--d);color:var(--red)}.wrong{padding-left:1.2em;margin:8px 0 20px}.wrong li{margin:6px 0}
 </style>
 <section class="band" id="quiz">
-  <h2>十二題，看看記得多少</h2>
+  <h2>考考自己</h2>
+  <p>選擇題答完會講為什麼。計算題的數字每次都不一樣，先準備紙筆。</p>
+  <div class="gl" style="margin:18px 0 24px"><div class="row" id="qzKind"><button data-k="mix" aria-pressed="true">混合，每章一題</button><button data-k="ch">選一章</button><button data-k="calc">計算題</button></div><div class="row" id="qzCh" hidden></div></div>
   <div class="qz" id="qz"></div>
 </section>
 
@@ -585,8 +776,8 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
 
 <nav id="sheet" hidden aria-label="章節目錄"></nav>
 <button id="bar" hidden aria-expanded="false" aria-controls="sheet"><b id="barN"></b><span id="barS"></span><i>目錄</i></button>
-<script src="js/viewer.js?v=20261225-3"></script>
-<script src="js/data.js?v=20261225-3"></script>
-<script src="js/app.js?v=20261225-3"></script>
+<script src="js/viewer.js?v=20261225-4"></script>
+<script src="js/data.js?v=20261225-4"></script>
+<script src="js/app.js?v=20261225-4"></script>
 </body>
 </html>

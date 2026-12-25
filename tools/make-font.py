@@ -34,7 +34,7 @@ def title_characters():
             text += "".join(re.findall(r"<b>(.*?)</b>", part, re.S))
     text += "".join(re.findall(r"<dd>(.*?)<", page))
     text += "".join(re.findall(r"const CH=.*", data))
-    text += "滑有觸發沒觸發充填期等容收縮期射血期等容舒張期模型"  # js/app.js 寫進畫面的字
+    text += "滑有觸發沒觸發充填期等容收縮期射血期等容舒張期模型進度今天的做完了"  # js/app.js 寫進畫面的字
     text = re.sub(r"<[^>]+>", "", text)
     return {ord(c) for c in text if ord(c) > 0x2E00} | {ord(c) for c in "，。、；：「」（）！？—"}
 

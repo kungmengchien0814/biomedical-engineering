@@ -56,7 +56,7 @@
   python tools/make-font.py
   ```
 
-- 改了 `css/`、`js/` 或 `model/`，把 `index.html` 裡的 `?v=20261225` 全部換成新的日期，瀏覽器才會抓新檔。
+- 改了 `css/`、`js/` 或 `model/`，把 `index.html` 裡的 `?v=20261225-2` 全部換成新的日期，瀏覽器才會抓新檔。
 - 讀書進度存在瀏覽器（localStorage key `biomedical-engineering-v1`），用章節代號和英文單字記錄。改這兩樣會讓讀者的舊紀錄對不上。
 
 ## 本機預覽

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>人體規格書｜醫學工程互動教材</title>
-<meta name="description" content="寫給工程背景、準備念醫工所的人：可以旋轉、點選的 3D 人體，加上心臟、神經、肌肉、呼吸、腎臟、關節受力、植入物材料、血流、心電圖濾波、CT 和 MRI 的互動模型，還有醫學英文字卡、選擇題和計算題。">
+<meta name="description" content="寫給工程背景、準備念醫工所的人：可以旋轉、點選的 3D 人體，加上心臟、神經、肌肉、呼吸、腎臟、關節受力、植入物材料、血流、微流體、心電圖濾波、神經電刺激、CT 和 MRI 的互動模型，還有醫學英文字卡、選擇題和計算題。">
 <link rel="canonical" href="https://kungmengchien.uk/biomedical-engineering/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="人體規格書｜醫學工程互動教材">
-<meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、肌肉、呼吸、腎臟、關節受力、材料、血流、醫學訊號和影像，都可以自己動手調。">
+<meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、肌肉、呼吸、腎臟、關節受力、材料、血流、微流體、神經工程、醫學訊號和影像，都可以自己動手調。">
 <meta property="og:url" content="https://kungmengchien.uk/biomedical-engineering/">
-<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261226-2">
+<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261226-3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,7 +22,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="人體規格書">
-<link rel="stylesheet" href="css/font.css?v=20261226-2">
+<link rel="stylesheet" href="css/font.css?v=20261226-3">
 <style>
 /* 設計規則：深青色區塊＝可以動手操作；白底＝閱讀。象牙白＝骨頭與選取狀態，珊瑚紅＝力、血、重點。 */
 :root{--t:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light dark;
@@ -127,7 +127,8 @@ h1{font-size:clamp(50px,14.6vw,104px);line-height:1}
 #sheet a{color:inherit;text-decoration:none;padding:10px 8px;display:grid;gap:3px;line-height:1.15;border-radius:4px}#sheet a[aria-current]{background:rgba(255,255,255,.1)}
 #sheet b{font:400 23px/1 var(--d)}#sheet span{font-size:14px;color:var(--on2)}#sheet a.done b::after{content:" ✓";color:var(--coral);font-family:system-ui,sans-serif;font-size:17px}
 #sheet p{grid-column:1/-1;font-size:14px;color:var(--on2);padding:6px 8px 0;margin:0}
-@media(min-width:900px){.toc{position:sticky;top:0;z-index:15}.toc a{padding-inline:clamp(4px,calc((100vw - 742px)/30),13px)}.toc b{position:relative;justify-self:start}.toc a.done b::after{position:absolute;left:100%;top:3px;font-size:14px}html{scroll-padding-top:78px}#bar,#sheet{display:none!important}}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:15}.toc a{padding-inline:min(9px,calc((100vw - 882px)/34))}.toc a:is([href="#chip"],[href="#neuro"]) b{margin-right:11px}.toc b{position:relative;justify-self:start}.toc a.done b::after{position:absolute;left:100%;top:3px;font-size:14px}html{scroll-padding-top:78px}#bar,#sheet{display:none!important}}
+@media(min-width:900px) and (max-width:1079px){.toc a{padding-inline:calc((100vw - 812px)/34)}.toc b{font-size:20px}.toc span{font-size:12px}}
 /* 各章共用 */
 .two{display:grid;gap:34px}
 @media(min-width:900px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:64px;align-items:start}}
@@ -170,7 +171,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto Sans TC","PingFang TC",sans-serif;fill:var(--on2)}svg.ch .t{font:400 18px/1 var(--d)}
 </style>
 <nav class="toc" id="toc" aria-label="章節">
-  <a href="#structure"><b>構造</b><span>解剖學</span></a><a href="#heart"><b>心臟</b><span>生理學</span></a><a href="#nerve"><b>神經</b><span>生理學</span></a><a href="#muscle"><b>肌肉</b><span>生理學</span></a><a href="#lung"><b>呼吸</b><span>生理學</span></a><a href="#kidney"><b>腎臟</b><span>生理學</span></a><a href="#feedback"><b>回授</b><span>生理學</span></a><a href="#force"><b>受力</b><span>生物力學</span></a><a href="#material"><b>材料</b><span>生醫材料</span></a><a href="#flow"><b>血流</b><span>生物流體</span></a><a href="#signal"><b>訊號</b><span>醫用電子</span></a><a href="#image"><b>影像</b><span>醫學影像</span></a><a href="#rules"><b>上市</b><span>醫工概論</span></a><a href="#words"><b>字根</b><span>醫學英文</span></a><a href="#quiz"><b>自測</b><span>選擇、計算</span></a>
+  <a href="#structure"><b>構造</b><span>解剖學</span></a><a href="#heart"><b>心臟</b><span>生理學</span></a><a href="#nerve"><b>神經</b><span>生理學</span></a><a href="#muscle"><b>肌肉</b><span>生理學</span></a><a href="#lung"><b>呼吸</b><span>生理學</span></a><a href="#kidney"><b>腎臟</b><span>生理學</span></a><a href="#feedback"><b>回授</b><span>生理學</span></a><a href="#force"><b>受力</b><span>生物力學</span></a><a href="#material"><b>材料</b><span>生醫材料</span></a><a href="#flow"><b>血流</b><span>生物流體</span></a><a href="#chip"><b>微流體</b><span>實驗室晶片</span></a><a href="#signal"><b>訊號</b><span>醫用電子</span></a><a href="#neuro"><b>神經工程</b><span>腦機介面</span></a><a href="#image"><b>影像</b><span>醫學影像</span></a><a href="#rules"><b>上市</b><span>醫工概論</span></a><a href="#words"><b>字根</b><span>醫學英文</span></a><a href="#quiz"><b>自測</b><span>選擇、計算</span></a>
 </nav>
 
 <main>
@@ -677,6 +678,122 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="fin"><button data-done="flow">這章讀完了</button><button data-qz="flow">這章的題目</button><button data-gl="flow">這章的英文詞彙</button></div>
 </section>
 
+<!-- ================= 微流體 ================= -->
+<style>
+/* 水道：下層 canvas 畫濃度，上層 svg 畫邊框和字 */
+.lane{position:relative}.lane canvas{position:absolute}.lane svg{position:relative}
+.duo .sq{grid-row:1/3;max-width:430px}
+@media(max-width:899px){.duo .sq{grid-row:auto}}
+/* 肺晶片的剖面圖：捲到的時候才會呼吸 */
+.brea{display:block;width:100%;max-width:460px;height:auto}.brea text{font:14px/1 var(--t);fill:var(--ink);text-anchor:middle}.brea .m{transform-origin:170px 100px}
+.brea.on .m{animation:brM 5s ease-in-out infinite}.brea.on .w{animation:brW 5s ease-in-out infinite}.brea .v{opacity:.25}.brea.on .v{animation:brV 5s ease-in-out infinite}
+@keyframes brM{0%,14%,100%{transform:none}50%,64%{transform:scaleX(1.095)}}@keyframes brW{0%,14%,100%{transform:none}50%,64%{transform:translateX(var(--d))}}@keyframes brV{0%,14%,100%{opacity:.25}50%,64%{opacity:1}}
+@media(min-width:900px){#mxSay,#wsSay,#smSay{min-height:5.1em}}@media(min-width:900px) and (max-width:999px){#mxSay{min-height:6.8em}}
+</style>
+<section class="band field" id="chip">
+  <h2>水道縮到頭髮那麼細，水就攪不動了</h2>
+  <p>兩杯水倒在一起，晃一下就混好了，靠的是漩渦。水道縮到跟頭髮一樣細，大約 0.1 mm，雷諾數常常連 1 都不到，漩渦出不來。兩股水並排流，中間一直留著界線。</p>
+  <p>這時候只能等擴散，分子自己亂走，一點一點走到對面。用這種細水道處理一小滴檢體，叫微流體。先猜一次：流速不變，水道縮成一半寬，流到混勻的距離會剩幾分之幾？</p>
+  <div class="row fit" id="mxPre" style="margin:24px 0 18px"><button data-v="2000">離子</button><button data-v="40" aria-pressed="true">蛋白質</button><button data-v="2">病毒</button><button data-v="0.02">細胞</button></div>
+  <div class="panel">
+    <div class="lane"><canvas id="mxC" aria-hidden="true"></canvas><svg class="ch" id="mxS" height="230" role="img" aria-label="兩股水在細水道裡並排流，界線越往右越模糊"></svg></div>
+    <div class="lvC one">
+      <dl class="out tri" id="mxOut"></dl>
+      <div class="lvK">
+      <label class="ctl"><span>水道的寬度<output id="mxWO"></output></span><input type="range" id="mxW" min="0" max="8" step="1" value="4"></label>
+      <label class="ctl"><span>流速<output id="mxUO"></output></span><input type="range" id="mxU" min="0" max="9" step="1" value="3"></label>
+      </div>
+      <p class="hint" id="mxSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">水道長 1 公分，寬度沒有照比例畫。兩邊的濃度差剩 5% 當作混勻，算出來的距離是 <span class="nb">0.33 × 流速 × 寬度² ÷ 擴散係數</span>，流速當成到處一樣。擴散係數：離子 2000、蛋白質 40、病毒 2、細胞 0.02 µm²/s。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>細胞怕的是貼著它走的那層水</h3>
+  <p>血管最裡面那層內皮細胞，整天被血流摩擦。摩擦的力除以面積，叫壁面剪應力。細胞感覺得到它，還會跟著改變形狀，所以靜靜養在盤子裡的內皮細胞，跟身體裡的長得不一樣。把細胞種在水道底，用幫浦推培養液，就能調出你要的剪應力。</p>
+  <p>先猜一次：流量不變，水道的高度減半，剪應力會變幾倍？</p>
+  <div class="row fit" id="wsPre" style="margin:18px 0"><button data-v="5,80">靜脈</button><button data-v="7,80" aria-pressed="true">動脈</button><button data-v="7,40">高度減半</button><button data-v="9,20">沖太快</button></div>
+  <div class="panel">
+    <svg class="ch" id="wsS" height="250" role="img" aria-label="從上往下看水道底的內皮細胞，剪應力越大拉得越長，太大就被沖掉"></svg>
+    <div class="lvC one">
+      <dl class="out tri" id="wsOut"></dl>
+      <div class="lvK">
+      <label class="ctl"><span>流量<output id="wsQO"></output></span><input type="range" id="wsQ" min="0" max="9" step="1" value="7"></label>
+      <label class="ctl"><span>水道的高度<output id="wsHO"></output></span><input type="range" id="wsH" min="20" max="200" step="10" value="80"></label>
+      </div>
+      <p class="hint" id="wsSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">水道寬 1 mm、長 1 公分，培養液當成 37 °C 的水，黏度 0.7 mPa·s。<span class="nb">剪應力 = 6 × 黏度 × 流量 ÷（寬 × 高²），</span>水道夠扁的時候才準，這裡最多差一成多。細胞拉長多少、掉多少是示意，有實驗數字的只有兩點：1 Pa 時內皮細胞會順著水流排好；突然沖到 100 Pa，88% 的細胞掉了。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>一顆液滴裝一顆細胞，要靠浪費</h3>
+  <p>用油把水切斷，會得到一顆一顆大小一樣的液滴，每顆大約十億分之一公升，就是一支很小的試管。單細胞定序把一顆細胞關進一顆液滴，貼上那顆液滴專屬的條碼，之後才分得出哪一段基因是誰的。</p>
+  <p>可是細胞掉進哪一顆是隨機的，兩顆擠在一起，條碼就分不開了。先猜一次：平均每顆液滴放一顆細胞，剛好裝到一顆的有幾成？</p>
+  <div class="panel duo" style="margin-top:18px">
+    <svg class="ch sq" id="dpS" height="220" role="img" aria-label="一百顆液滴，有的空，有的裝一顆細胞，有的裝了兩顆以上"></svg>
+    <dl class="out" id="dpOut"></dl>
+    <div class="ctls">
+      <label class="ctl"><span>平均每顆液滴放幾顆細胞<output id="dpLO"></output></span><input type="range" id="dpL" min="0" max="8" step="1" value="1"></label>
+      <p class="hint" id="dpSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">卜瓦松分布：平均 λ 顆的時候，<span class="nb">裝到 k 顆的機率 = λᵏ e<sup>−λ</sup> ÷ k!。</span></p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>縮小十倍，每種力縮得不一樣多</h3>
+      <p>長度縮成十分之一，表面積剩百分之一，體積剩千分之一。重力和慣性跟著體積走，變得不重要。黏滯力和表面張力跟著表面和邊長走，換它們當家。</p>
+      <p>表面張力會自己拉著水往前爬，縫越細拉得越用力。驗孕棒和快篩就是這樣，不用幫浦也不用電，樣本沿著一片多孔的硝化纖維膜走，5 到 30 分鐘就看得到線。</p>
+      <p>代價是水很難推。整條水道等比例縮成十分之一，流阻變成一千倍，跟<a href="#flow">血流</a>那章的四次方是同一件事。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>人的細胞</dt><dd>10<small>µm</small></dd></div>
+      <div><dt>細菌</dt><dd>1<small>µm</small></dd></div>
+      <div><dt>病毒</dt><dd>0.1<small>µm</small></dd></div>
+      <div><dt>小的蛋白質</dt><dd>0.005<small>µm</small></dd></div>
+      <div><dt>長度剩 1/10，擴散穿過去的時間</dt><dd>1/100</dd></div>
+      <div><dt>長度剩 1/10，水道的流阻</dt><dd>1000<small>倍</small></dd></div>
+    </dl>
+  </div>
+  <div class="two" style="margin-top:52px">
+    <div>
+      <h3>晶片是翻模翻出來的</h3>
+      <dl class="dir how" style="margin-top:16px">
+        <div><dt><b>光罩</b><span>photomask</span></dt><dd>把水道畫成一張底片，要留的地方透光。</dd></div>
+        <div><dt><b>母模</b><span>master</span></dt><dd>矽晶圓塗上 SU-8 光阻，隔著光罩照紫外光。照到的變硬，沒照到的洗掉，留下凸起來的水道。</dd></div>
+        <div><dt><b>翻模</b><span>casting</span></dt><dd>倒上液態的 PDMS，抽掉氣泡，烤硬再撕下來。凸的變成凹的，就是水道。</dd></div>
+        <div><dt><b>黏合</b><span>bonding</span></dt><dd>打洞當進出口，表面用電漿處理過，貼到玻璃上就黏死了。</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3>PDMS 會偷吃藥</h3>
+      <p>PDMS 是一種矽膠，便宜、透明、透氣，放在顯微鏡下養細胞很方便，是做微流體最常用的材料。</p>
+      <p>缺點是會把小的疏水分子吸進材料裡，很多藥剛好就是這種。細胞真正碰到的，比你加進去的少，劑量就算錯了。要量產也太慢，工廠會改用塑膠射出成型。</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:52px">
+    <div>
+      <h3>會呼吸的肺，做成一片晶片</h3>
+      <p>肺晶片中間隔著一片 10 微米厚、有很多小孔的 PDMS 薄膜。一面養肺泡細胞，通空氣；另一面養血管內皮細胞，流培養液。兩側抽真空，薄膜跟著一伸一縮，模仿呼吸。有拉伸的時候，奈米微粒引起的發炎比較嚴重，也比較容易穿到血管那一面。把細胞靜靜養在盤子裡，就看不到這個差別。</p>
+      <p>美國 2022 年底修法，新藥要進人體試驗，可以拿動物以外的方法證明安全。2025 年 4 月 FDA 又公布路線圖，要一步一步減少動物試驗，先從單株抗體這類藥開始，器官晶片是其中一種工具。</p>
+    </div>
+    <div>
+      <svg class="brea" id="brS" viewBox="0 0 340 176" role="img" aria-label="肺晶片的剖面：上面的水道通空氣，下面的水道流培養液，中間的薄膜兩面都養了細胞，兩側抽真空的時候薄膜被拉長">
+        <rect x="2" y="8" width="336" height="160" rx="7" fill="light-dark(#dbe6e8,#17363f)"/><path d="M16 28h58v120h-58zM266 28h58v120h-58zM74 28h192v72h-192z" fill="var(--bg)"/><path d="M74 100h192v48h-192z" fill="light-dark(#c4e1e6,#12343d)"/>
+        <g class="m"><path d="M86 100h168" stroke="var(--ink)" stroke-width="4" stroke-dasharray="9.4 2.8"/><rect x="88.0" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="97.5" cy="92" r="2.6" fill="var(--bg)"/><rect x="108.6" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="118.1" cy="92" r="2.6" fill="var(--bg)"/><rect x="129.2" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="138.7" cy="92" r="2.6" fill="var(--bg)"/><rect x="149.8" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="159.3" cy="92" r="2.6" fill="var(--bg)"/><rect x="170.4" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="179.9" cy="92" r="2.6" fill="var(--bg)"/><rect x="191.0" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="200.5" cy="92" r="2.6" fill="var(--bg)"/><rect x="211.6" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="221.1" cy="92" r="2.6" fill="var(--bg)"/><rect x="232.2" y="87" width="19" height="10" rx="4.5" fill="var(--red)"/><circle cx="241.7" cy="92" r="2.6" fill="var(--bg)"/><rect x="88.0" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="97.5" cy="108" r="2.6" fill="var(--bg)"/><rect x="108.6" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="118.1" cy="108" r="2.6" fill="var(--bg)"/><rect x="129.2" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="138.7" cy="108" r="2.6" fill="var(--bg)"/><rect x="149.8" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="159.3" cy="108" r="2.6" fill="var(--bg)"/><rect x="170.4" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="179.9" cy="108" r="2.6" fill="var(--bg)"/><rect x="191.0" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="200.5" cy="108" r="2.6" fill="var(--bg)"/><rect x="211.6" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="221.1" cy="108" r="2.6" fill="var(--bg)"/><rect x="232.2" y="103" width="19" height="10" rx="4.5" fill="light-dark(#0b4f5e,#6fb3bf)"/><circle cx="241.7" cy="108" r="2.6" fill="var(--bg)"/></g>
+        <path class="w" style="--d:-8px" d="M66 27h20v122h-20z" fill="light-dark(#dbe6e8,#17363f)"/><path class="w" style="--d:8px" d="M254 27h20v122h-20z" fill="light-dark(#dbe6e8,#17363f)"/>
+        <path class="v" d="M56 118h-26m8 -6l-8 6l8 6M284 118h26m-8 -6l8 6l-8 6" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <text x="41" y="92">真空</text><text x="299" y="92">真空</text><text x="170" y="48">空氣</text><text x="170" y="78" style="fill:var(--red)">肺泡細胞</text><text x="170" y="130" style="fill:light-dark(#0b4f5e,#6fb3bf)">血管內皮細胞</text>
+      </svg>
+      <p class="ref" style="margin-top:12px">肺晶片的剖面。虛線是有小孔的薄膜，兩側一抽真空，它就被拉長。</p>
+    </div>
+  </div>
+  <p class="ref">資料：<a href="https://doi.org/10.1103/RevModPhys.77.977">Squires 和 Quake 2005</a>（擴散係數、大小、混合）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8628846">PMC8628846</a>（動脈的剪應力）、<a href="https://pubmed.ncbi.nlm.nih.gov/24630614/">PubMed 24630614</a>（內皮細胞順著水流排）、<a href="https://doi.org/10.1186/s12951-024-02334-6">J. Nanobiotechnol. 2024</a>（靜脈的剪應力、100 Pa 沖掉細胞）、<a href="https://doi.org/10.1039/C5LC00614G">Collins 等 2015</a>（液滴和卜瓦松分布）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4986465/">PMC4986465</a>（快篩）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2917889">PMC2917889</a>（PDMS 製程）、<a href="https://doi.org/10.1039/D1LC00288K">Lab Chip 2021</a>（PDMS 吸收小分子）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8002879">PMC8002879</a>（量產的方法）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8335790">PMC8335790</a>（肺晶片）、<a href="https://www.fda.gov/news-events/press-announcements/fda-announces-plan-phase-out-animal-testing-requirement-monoclonal-antibodies-and-other-drugs">FDA 2025 年 4 月公告</a>和 <a href="https://ntp.niehs.nih.gov/iccvamreport/2025/utilization/policies/up-12">NTP</a>（路線圖）</p>
+  <div class="fin"><button data-done="chip">這章讀完了</button><button data-qz="chip">這章的題目</button><button data-gl="chip">這章的英文詞彙</button></div>
+</section>
+
 <!-- ================= 訊號 ================= -->
 <style>
 /* 手機上讓一排按鈕剛好排成一行 */
@@ -755,6 +872,95 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   </div>
   <p class="ref">資料：<a href="https://www.analog.com/jp/resources/analog-dialogue/articles/ic-choices-for-ecg-systems.html">ADI</a>（共模電壓、電極直流電壓、CMRR、監視頻寬）、<a href="https://ti.com/lit/pdf/sbaa160">TI SBAA160</a>（右腿驅動）、<a href="https://doi.org/10.1016/j.hrthm.2007.01.027">AHA/ACC/HRS 2007</a>（濾波和取樣的建議）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8665024/table/T1">PMC8665024 表 1</a>（ST 段標準）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3388307/">Buendía-Fuentes 等 2012</a>（高通和 ST 段）、<a href="https://physionet.org/content/ecgsyn/1.0.0/">ECGSYN</a>、<a href="https://openstax.org/books/anatomy-and-physiology/pages/19-2-cardiac-muscle-and-electrical-activity">OpenStax 19.2</a>（各波的意思）、<a href="https://www.bu.edu/nmrc/files/2010/06/103.pdf">De Luca 等 2010</a>（肌電圖頻寬）、<a href="https://doi.org/10.1038/s41598-023-33319-4">Sci. Rep. 2023</a>（肌電圖大小）、StatPearls <a href="https://www.statpearls.com/point-of-care/20901">腦電圖波形</a>、<a href="https://www.ncbi.nlm.nih.gov/books/NBK532986">α 波</a>、<a href="https://www.openanesthesia.org/keywords/electrical-safety-in-the-operating-room/">OpenAnesthesia</a>（電流對人的影響）、<a href="https://psu.deltaww.com/en/industry-know-how/leakage-current-considerations-for-medical-power-supplies">台達</a>（IEC 60601-1 漏電上限）、<a href="https://medical.meanwell.com/newsInfo.aspx?c=5&amp;i=623">明緯</a>（B、BF、CF 型）</p>
   <div class="fin"><button data-done="signal">這章讀完了</button><button data-qz="signal">這章的題目</button><button data-gl="signal">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 神經工程 ================= -->
+<style>
+/* 八個方向的圓點排成一圈，箭頭畫在中間 */
+.dial{position:relative;aspect-ratio:1}.dial svg{position:absolute;inset:0;height:100%}
+.dial button{position:absolute;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%)}.dial button::after{content:"";position:absolute;inset:-5px}
+.lit{paint-order:stroke;stroke:var(--deep);stroke-width:5px;stroke-linejoin:round}
+.dial button.at{box-shadow:0 0 0 3px var(--field),0 0 0 6px var(--coral)}
+</style>
+<section class="band field" id="neuro">
+  <h2>神經和機器都用電，難的是接點</h2>
+  <p>電線裡跑的是電子，身體裡跑的是離子。電極要用一小片金屬把兩種電換過來，換得太多，水會被電解、金屬會腐蝕，旁邊的組織也會受傷。</p>
+  <p>深腦刺激器把一根電極放到大腦深處，每秒送 130 下電脈衝，帕金森氏症的手抖就會緩下來。電太弱叫不醒神經，太強又會碰到旁邊的內囊，那是管動作的神經束，一碰到，手腳或臉會抽緊。先猜一次：電流加成兩倍，叫得醒的半徑變成幾倍？</p>
+  <div class="row fit" id="smPre" style="margin:24px 0 18px"><button data-v="2,1,8" aria-pressed="true">起始值</button><button data-v="4,1,8">電流兩倍</button><button data-v="2,5,8">脈寬四倍</button><button data-v="2,1,0">接點縮小</button></div>
+  <div class="panel">
+    <svg class="ch" id="smS" height="280" role="img" aria-label="電極附近被叫醒的神經元，下面的刻度是電荷密度"></svg>
+    <div class="lvC one">
+      <dl class="out tri" id="smOut"></dl>
+      <div class="lvK">
+      <label class="ctl"><span>電流<output id="smIO"></output></span><input type="range" id="smI" min="0.5" max="5" step="0.1" value="2"></label>
+      <label class="ctl"><span>脈寬，一下通電多久<output id="smPO"></output></span><input type="range" id="smP" min="0" max="7" step="1" value="1"></label>
+      <label class="ctl"><span>接點的面積<output id="smAO"></output></span><input type="range" id="smA" min="0" max="8" step="1" value="8"></label>
+      </div>
+      <p class="hint" id="smSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">把電極當成一個點，<span class="nb">門檻電流 = K × 距離²。</span>K 借用大腦皮質神經元模型的 483 µA/mm²（脈寬 0.2 毫秒）。脈寬越短門檻越高，照 <span class="nb">1 + 時值 ÷ 脈寬</span> 的比例變；時值是門檻剛好變成最低值兩倍的脈寬，取 229 微秒。真的神經元差很多，貓的大腦皮質量到 272 到 3460。目標和內囊的位置是示意。刻度上淡的那段是 35 到 100 µC/cm²，光滑白金的上限落在這裡，看脈衝和表面而定。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>聽一顆神經元不準，聽一群就準了</h3>
+  <p>反過來，把電極插進管動作的大腦皮質，就聽得到神經元放電。每一顆都有自己偏好的方向：手往那邊動，它放得最密，往反方向最疏，中間照著餘弦曲線慢慢變。只聽一顆，沒辦法知道手偏左一點還是偏右一點。</p>
+  <p>把每一顆的偏好方向畫成一條線，放得越密畫得越長，全部加起來，就指向手要去的地方。這叫族群向量，後來很多腦機介面都是從這個想法長出來的。先猜一次：每次只聽 0.1 秒，要聽幾顆，平均才會差不到 10 度？</p>
+  <div class="panel duo" style="margin-top:18px">
+    <div class="dial sq" id="pvD"><svg class="ch" id="pvS" role="img" aria-label="每顆神經元一條線，加起來的箭頭是猜出來的方向"></svg></div>
+    <dl class="out" id="pvOut"></dl>
+    <div class="ctls">
+      <p class="note" style="margin-bottom:14px">點外圈的圓點，換手要去的方向；同一個再點一次，手就重新動一次。虛線是手真的要去的地方，粉紅色箭頭是猜的。</p>
+      <svg class="ch" id="pvR" height="112" role="img" aria-label="每一列是一顆神經元，一條短線是放電一下"></svg>
+      <label class="ctl" style="margin-top:12px"><span>聽幾顆神經元<output id="pvNO"></output></span><input type="range" id="pvN" min="0" max="7" step="1" value="3"></label>
+      <label class="ctl"><span>每次聽多久<output id="pvTO"></output></span><input type="range" id="pvT" min="0" max="4" step="1" value="2"></label>
+      <p class="hint" id="pvSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">每顆神經元平均一秒放 20 下，偏好的方向 35 下，反方向 5 下，次數照卜瓦松分布跳動。平均誤差是模擬兩百多次算的。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>離得越遠，聽到的越像全場的吵鬧聲</h3>
+      <p>站在球場外面，只聽得到全場一起歡呼。坐進看台，聽得到這一區在喊什麼。麥克風湊到一個人嘴邊，才聽得清楚他說的話。</p>
+      <p>腦電圖貼在頭皮上，隔著頭骨，聽到的是好幾公分範圍加起來的總和。想聽單一神經元，電極要插進大腦，離它不到 0.14 mm。離得越近，資訊越多，要冒的手術風險也越大。</p>
+    </div>
+    <div class="wb amp">
+      <div><span>腦電圖 EEG，貼在頭皮</span><b>5–7 cm</b><i style="--a:92.5%;--b:96.1%"></i></div>
+      <div><span>皮質腦電圖 ECoG，鋪在腦的表面</span><b>2–5 mm</b><i style="--a:57.5%;--b:67.5%"></i></div>
+      <div><span>局部場電位 LFP，插進腦裡</span><b>0.1–1 mm</b><i style="--a:25%;--b:50%"></i></div>
+      <div><span>單一神經元的尖峰，插進腦裡</span><b>0.05–0.14 mm</b><i style="--a:17.5%;--b:28.7%"></i></div>
+      <p class="ref">一個電極大約分得清多大的範圍。橫軸從 0.01 mm 到 10 公分，每往右四分之一就是十倍。</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:52px">
+    <div>
+      <h3>腦像豆腐，矽像石頭</h3>
+      <p>矽的彈性模數大約 170 GPa，腦只有 3 kPa 左右，差了五千多萬倍。腦會跟著心跳和呼吸晃動，硬的探針跟不上，一直磨到旁邊的組織，周圍就長出膠細胞疤痕，把電極和神經元隔開，訊號慢慢變差。</p>
+      <p>解法有兩條路，都是<a href="#material">材料</a>的題目。一條是做得更細、更軟，換成聚醯亞胺這類塑膠薄膜，只是太軟會插不進去，要先靠一根硬的導針帶著走。另一條是改接點的表面，磨粗，或鍍上氧化銥、導電高分子 PEDOT，讓同樣大小的接點換更多電荷。</p>
+      <h3 style="margin-top:34px">送進去的電荷要收回來</h3>
+      <p>只往一個方向送電，電極表面會越積越多電荷，開始電解水。所以每送一個負脈衝，後面就跟一個電荷量相同的正脈衝，把電荷收回來，叫電荷平衡。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>腦的彈性模數</dt><dd>≈ 3<small>kPa</small></dd></div>
+      <div><dt>PDMS</dt><dd>≈ 1<small>MPa</small></dd></div>
+      <div><dt>聚醯亞胺、parylene、SU-8</dt><dd>1–10<small>GPa</small></dd></div>
+      <div><dt>矽</dt><dd>≈ 170<small>GPa</small></dd></div>
+      <div><dt>光滑白金，一次能換的電荷</dt><dd>35–100<small>µC/cm²</small></dd></div>
+      <div><dt>氧化銥，一次能換的電荷</dt><dd>≈ 900<small>µC/cm²</small></dd></div>
+    </dl>
+  </div>
+  <h3 style="margin-top:52px">已經在用的，和還在試的</h3>
+  <dl class="dir how" style="margin-top:16px">
+    <div><dt><b>人工電子耳</b><span>cochlear implant</span></dt><dd>耳蝸裡的毛細胞壞了，聽神經還在，就直接刺激聽神經。到 2019 年底，全世界登記了大約 73 萬 7 千個。</dd></div>
+    <div><dt><b>深腦刺激</b><span>DBS</span></dt><dd>帕金森氏症、原發性顫抖、肌張力不全。電池埋在胸口，電線從皮膚下面走到頭上。</dd></div>
+    <div><dt><b>脊髓、迷走神經刺激</b><span>SCS, VNS</span></dt><dd>脊髓刺激用在慢性疼痛，迷走神經刺激用在藥物壓不住的癲癇。</dd></div>
+    <div><dt><b>說話的腦機介面</b><span>speech BCI</span></dt><dd>還在臨床試驗。一位漸凍症病人在大腦裡裝了 256 個電極，想說的話直接變成螢幕上的字，一分鐘大約 32 個英文字，97.5% 正確。平常講話是 160 個。</dd></div>
+    <div><dt><b>聚焦超音波</b><span>focused ultrasound</span></dt><dd>還在臨床試驗。不開顱，配合打進血管的微氣泡，把血腦障壁暫時打開，讓藥進得去。</dd></div>
+    <div><dt><b>光遺傳學</b><span>optogenetics</span></dt><dd>先用病毒把感光的離子通道送進神經元，之後照光就會放電。2021 年，一位失明的病人靠它找回一部分視力。</dd></div>
+  </dl>
+  <p class="ref">資料：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6558426">PMC6558426</a>（深腦刺激的設定）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4501497">PMC4501497</a>（接點的大小）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6239949">PMC6239949</a> 和 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12947168">PMC12947168</a>（電流和距離、時值）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5386002">Cogan 等 2016</a>（電荷密度的上限）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9941729">PMC9941729</a>（Shannon 的公式）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6564361">Georgopoulos 等 1982</a>（偏好的方向）、<a href="https://pubmed.ncbi.nlm.nih.gov/3749885">1986</a>（族群向量）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5018992/table/T1">PMC5018992 表 1</a> 和 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6531316">PMC6531316</a>（分得清的範圍）、<a href="https://www.mdpi.com/2072-666X/13/3/386">Micromachines 2022</a>（彈性模數）、<a href="https://frontiersin.org/journals/neuroengineering/articles/10.3389/neuro.16.007.2009/full">Front. Neuroeng. 2009</a>（氧化銥）、<a href="https://www.nidcd.nih.gov/health/cochlear-implants">NIDCD</a>（人工電子耳）、<a href="https://www.nejm.org/doi/pdf/10.1056/NEJMoa2314132">NEJM 2024</a>（說話的腦機介面）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9712235">PMC9712235</a>（聚焦超音波）、<a href="https://pubmed.ncbi.nlm.nih.gov/34031601/">PubMed 34031601</a>（光遺傳學）</p>
+  <div class="fin"><button data-done="neuro">這章讀完了</button><button data-qz="neuro">這章的題目</button><button data-gl="neuro">這章的英文詞彙</button></div>
 </section>
 
 <!-- ================= 影像 ================= -->
@@ -988,7 +1194,7 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
 <section class="band field" id="sources">
   <div class="two">
     <div><h3>這份規格書怎麼來的</h3>
-    <p>單元對著成大醫工碩士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/453712520.pdf">甲乙組必修</a>排：醫學工程概論、生理學、解剖學。受力、材料、血流三章參考系上博士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/528117218.pdf">資格考甲組科目</a>挑的。訊號、影像偏乙組的專業，不過甲組做步態實驗、從 CT 建骨頭模型，一樣用得到。這是自學用的整理，不是系上的官方教材。</p>
+    <p>單元對著成大醫工碩士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/453712520.pdf">甲乙組必修</a>排：醫學工程概論、生理學、解剖學。受力、材料、血流三章參考系上博士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/528117218.pdf">資格考甲組科目</a>挑的。訊號、影像偏乙組的專業，不過甲組做步態實驗、從 CT 建骨頭模型，一樣用得到。微流體、神經工程是照系上「醫學工程概論」<a href="https://class-qry.acad.ncku.edu.tw/syllabus/online_display.php?syear=0114&amp;sem=2&amp;co_no=P811700&amp;class_code=">每週的演講主題</a>挑的。這是自學用的整理，不是系上的官方教材。</p>
     <p>數字的出處寫在每章最後。模型都做了簡化，適用範圍寫在圖的下面。內容供學習，不能當醫療建議。</p></div>
     <div><h3>想讀更多，都免費</h3>
     <p><a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax《Anatomy and Physiology 2e》</a>：生理和解剖的英文課本，整本可以下載。<br><a href="https://neuronaldynamics.epfl.ch/online/index.html">Neuronal Dynamics</a>：EPFL 的神經建模課本，有方程式和習題。<br><a href="https://orthoload.com/">OrthoLoad</a>：體內量到的關節受力資料庫。</p></div>
@@ -999,8 +1205,8 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
 
 <nav id="sheet" hidden aria-label="章節目錄"></nav>
 <button id="bar" hidden aria-expanded="false" aria-controls="sheet"><b id="barN"></b><span id="barS"></span><i>目錄</i></button>
-<script src="js/viewer.js?v=20261226-2"></script>
-<script src="js/data.js?v=20261226-2"></script>
-<script src="js/app.js?v=20261226-2"></script>
+<script src="js/viewer.js?v=20261226-3"></script>
+<script src="js/data.js?v=20261226-3"></script>
+<script src="js/app.js?v=20261226-3"></script>
 </body>
 </html>

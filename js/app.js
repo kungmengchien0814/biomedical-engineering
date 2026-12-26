@@ -1,4 +1,4 @@
-/* 互動：3D 模型、心臟、神經、肌肉、呼吸、腎臟、回授、受力、材料、血流、訊號、影像、字卡、自測、進度。內容資料在 data.js。 */
+/* 互動：3D 模型、心臟、神經、肌肉、呼吸、腎臟、回授、受力、材料、血流、微流體、訊號、神經工程、影像、字卡、自測、進度。內容資料在 data.js。 */
 {
 const VER=new URL(document.currentScript.src).search; // 模型跟著這個檔案的 ?v= 換版本
 const id=i=>document.getElementById(i),$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -418,6 +418,63 @@ st.addEventListener('input',go);chart(el,draw);go();
 /* 固定的亂數：每次打開，圖都一樣 */
 const rnd=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
 
+/* ================= 微流體：並排的兩股水、水道底的細胞、液滴 ================= */
+{
+const small=()=>innerWidth<900,num=v=>v>=100?comma(v):v>=9.95?String(Math.round(v)):v>=.995?v.toFixed(1).replace('.0',''):v>=.0995?v.toFixed(2).replace(/0$/,''):String(+v.toPrecision(1));
+const say=([v,u])=>v+' '+u+(u==='mm'?' ':''),far=mm=>mm<10?[num(mm),'mm']:mm<1e3?[num(mm/10),'公分']:mm<1e6?[num(mm/1e3),'公尺']:[num(mm/1e6),'公里'],long=s=>s<100?[num(s),'秒']:s<6e3?[num(s/60),'分']:s<172800?[num(s/3600),'小時']:[num(s/86400),'天'];
+
+/* --- 兩股水並排流。c：離上面那道牆 y（0 到 1）的濃度；z = 擴散係數 × 距離 ÷（流速 × 寬度²）。界線還窄的時候用誤差函數加兩邊的鏡像，寬了改用餘弦級數 --- */
+{
+const WS=[20,30,50,70,100,150,200,300,500],US=[.1,.2,.5,1,2,5,10,20,50,100],NAME={2000:'離子',40:'蛋白質',2:'病毒',.02:'細胞'},LEN=10,mw=id('mxW'),mu=id('mxU'),cv=id('mxC'),el=id('mxS'),nx=200,ny=48,tile=document.createElement('canvas');let D=40,W,U,L,moved=false;tile.width=nx;tile.height=ny;
+const erf=x=>{const a=x*x,q=.147*a;return Math.sign(x)*Math.sqrt(1-Math.exp(-a*(4/Math.PI+q)/(1+q)))};
+const conc=(y,z)=>{let c=.5;if(z<.08){const s=2*Math.sqrt(z)+1e-9;c=0;for(const k of[-2,0,2])c+=(erf((y-k+.5)/s)-erf((y-k-.5)/s))/2}else for(let n=1,g=1;n<8;n+=2,g=-g)c+=2*g/(n*Math.PI)*Math.cos(n*Math.PI*y)*Math.exp(-n*n*Math.PI*Math.PI*z);return c};
+const A=[255,161,149],B=[143,203,212]; // 上面那股、下面那股的顏色
+function draw(){const w=el.clientWidth;if(!w)return;const sm=small(),h=sm?186:270,H=Math.sqrt(W/500)*(sm?112:170),J=sm?58:104,cy=h/2-2,up=Math.min(J*.62,cy-H/2-20),dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');
+  el.setAttribute('height',h);cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';g.scale(dpr,dpr);
+  for(const[s,c]of[[-1,A],[1,B]]){g.fillStyle=`rgb(${c})`;g.beginPath();g.moveTo(0,cy+s*(H/2+up));g.lineTo(J+1,cy+s*H/2);g.lineTo(J+1,cy);g.lineTo(0,cy+s*up);g.fill()}
+  const t=tile.getContext('2d'),m=t.createImageData(nx,ny),k=D*LEN*1e3/(U*1e3*W*W);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const c=conc((j+.5)/ny,k*(i+.5)/nx),o=(j*nx+i)*4;for(let q=0;q<3;q++)m.data[o+q]=B[q]+(A[q]-B[q])*c;m.data[o+3]=255}
+  t.putImageData(m,0,0);g.drawImage(tile,J,cy-H/2,w-J,H);
+  let s='';for(const q of[-1,1])s+=`<path d="M0 ${cy+q*(H/2+up)}L${J} ${cy+q*H/2}H${w}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>`;
+  s+=`<text x="0" y="13" style="fill:var(--coral)">有${NAME[D]}的水</text><text x="0" y="${h-4}" style="fill:var(--cy)">清水</text>`;for(const q of[0,5,10])s+=`<text x="${J+(w-J)*q/LEN}" y="${h-4}" text-anchor="${q===10?'end':q?'middle':'start'}">${q===10?'流了 10 mm':q}</text>`;
+  const x=J+(w-J)*L/LEN;if(L<=LEN)s+=`<line x1="${x}" x2="${x}" y1="20" y2="${cy+H/2+7}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="${x>w-80?w:Math.max(J+52,x)}" y="13" text-anchor="${x>w-80?'end':'start'}" style="fill:var(--on)">到這裡混勻</text>`;else s+=`<text x="${w}" y="13" text-anchor="end" style="fill:var(--on)">流到 ${say(far(L))}才混勻</text>`;el.innerHTML=s}
+function go(){W=WS[mw.value];U=US[mu.value];const t=.328*W*W/D,Re=U*W/1e3,f=far(L=U*t),fs=say(f);unit('mxWO',W,'µm');unit('mxUO',U,'mm/s');outs(id('mxOut'),[['雷諾數',num(Re),''],['混勻要',...long(t)],['要流',...f]]);
+  id('mxSay').textContent=D<1?`細胞太大，幾乎不會自己擴散，要流 ${fs}才會混。小分子卻早就跑到對面，所以不用濾網，並排流一段就能把兩種分開。`:(L<=LEN?`流 ${fs}就混勻了。`:`流完這一公分還看得到界線，要流 ${fs}才混勻。`)+(moved?'寬度減半，距離剩四分之一；流速減半，距離剩一半。擴散的時間跟距離的平方成正比。':'把寬度往左拉，看距離怎麼變。');draw()}
+let raf=0;mw.oninput=mu.oninput=e=>{moved||=e.target===mw;cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};id('mxPre').onclick=e=>{const b=e.target.closest('button');if(b){press(id('mxPre'),b);D=+b.dataset.v;go()}};chart(el,()=>W&&draw());go();
+}
+
+/* --- 水道底的內皮細胞：隨機撒點，每顆細胞占離它最近的那塊地（維諾圖），再照剪應力拉長 --- */
+{
+const QS=[1,2,5,10,20,50,100,200,500,1e3],ql=id('wsQ'),hl=id('wsH'),el=id('wsS');let tau,lost;
+const cells=(()=>{const r=rnd(11),S=34,C=[];for(let j=-8;j<8;j++)for(let i=-13;i<13;i++)C.push([(i+.5+(j%2?.25:-.25)+(r()-.5)*.6)*S,(j+.5+(r()-.5)*.6)*S*.88,r()]);
+  return C.map(([x,y,u])=>{let P=[[-70,-70],[70,-70],[70,70],[-70,70]];for(const[X,Y]of C){const a=X-x,b=Y-y,m=(a*a+b*b)/2;if(!m||m>3500)continue;const Q=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length],c=p[0]*a+p[1]*b-m,d=q[0]*a+q[1]*b-m;if(c<=0)Q.push(p);if(c*d<0)Q.push([p[0]+(q[0]-p[0])*c/(c-d),p[1]+(q[1]-p[1])*c/(c-d)])});P=Q}return{x,y,u,P}})})();
+function draw(){const w=el.clientWidth;if(!w)return;const sm=small(),h=sm?244:338,T=22,B=h-70,cx=w/2,cy=(T+B)/2,s=Math.sqrt(1+1.6*tau**2/(tau**2+.7)),Xt=t=>w*(Math.log10(t)+3)/6;el.setAttribute('height',h);
+  let g=`<defs><clipPath id="wsC"><rect x="0" y="${T}" width="${w}" height="${B-T}" rx="3"/></clipPath></defs><rect x="0" y="${T}" width="${w}" height="${B-T}" rx="3" fill="var(--deep)"/><g clip-path="url(#wsC)">`,a='',n='';
+  for(const c of cells){const x=cx+c.x*s,y=cy+c.y/s;if(Math.abs(x-cx)>w/2+80||Math.abs(y-cy)>(B-T)/2+50)continue;if(c.u<lost){if(c.u<lost*.16)n+=`<circle cx="${(x+26).toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="var(--bone)" fill-opacity=".5"/>`;continue}
+    a+=c.P.map((p,i)=>(i?'L':'M')+(x+p[0]*.93*s).toFixed(1)+' '+(y+p[1]*.93/s).toFixed(1)).join('')+'Z';n+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(5.4*s).toFixed(1)}" ry="${(5.4/s).toFixed(1)}" fill="var(--coral)"/>`}
+  g+=`<path d="${a}" fill="var(--bone)" fill-opacity=".24" stroke="var(--bone)" stroke-opacity=".8" stroke-width="1.3" stroke-linejoin="round"/>${n}</g><text x="0" y="13">從上往下看，水往右流</text><path d="M${w-46} 9h38m-9 -5l9 5l-9 5" fill="none" stroke="var(--on2)" stroke-width="1.8"/>`;
+  const y=h-33;g+=`<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".5"/>`;for(const[p,q,t,c]of[[.1,.6,'靜脈','var(--cy)'],[1,7,'動脈','var(--coral)']])g+=`<rect x="${Xt(p)}" y="${y-9}" width="${Xt(q)-Xt(p)}" height="9" fill="${c}"/><text x="${(Xt(p)+Xt(q))/2}" y="${y-15}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+  for(const[t,v]of[[.01,'0.01'],[.1,'0.1'],[1,'1'],[10,'10'],[100,'100 Pa']])g+=`<line x1="${Xt(t)}" x2="${Xt(t)}" y1="${y}" y2="${y+5}" stroke="#fff" stroke-opacity=".5"/><text x="${Xt(t)}" y="${h-4}" text-anchor="middle">${v}</text>`;
+  g+=`<path d="M${Xt(tau).toFixed(1)} ${y-11}v14l-7.5 11h15l-7.5 -11z" fill="var(--on)" stroke="var(--on)" stroke-width="2" stroke-linejoin="round"/>`;el.innerHTML=g}
+function go(){const Q=QS[ql.value],h=+hl.value,q=Q*1e-9/60,H=h*1e-6,m=.7e-3;tau=6*m*q/(1e-3*H*H);lost=tau<=10?0:Math.min(.95,.88*(Math.log10(tau)-1));const P=12*m*.01*q/(1e-3*H**3*(1-.63*h/1e3)),kp=P>=1e3;unit('wsQO',comma(Q),'µL/min');unit('wsHO',h,'µm');
+  outs(id('wsOut'),[['剪應力',num(tau),'Pa'],['平均流速',num(q/(1e-3*H)*1e3),'mm/s'],['推水的壓差',num(kp?P/1e3:P),kp?'kPa':'Pa']]);
+  id('wsSay').textContent=tau>=50?`${num(tau)} Pa，細胞抓不住，整片被沖走。`+(P>5e4?`壓差也到了 ${num(P/1e3)} kPa，等於 ${num(P/9806)} 公尺高的水柱，管子的接頭會先漏。`:'換培養液的時候開太快，常常就是這樣。'):tau>10?'比正常的動脈高很多，黏得不牢的細胞開始剝落。':tau>7?'超過正常動脈的範圍，血管狹窄的地方才會這麼高。高度減半，流速變兩倍，水從零加速的距離又只剩一半，所以剪應力是四倍。':tau>=1?'跟動脈差不多。內皮細胞在這裡會慢慢拉長，順著水流排好。'
+    :tau>.6?'比靜脈高、比動脈低，細胞剛開始變長。':tau>=.1?'跟靜脈差不多。細胞短短胖胖的，沒有固定的方向。':'比靜脈還緩。平常靜靜養在盤子裡，剪應力幾乎是零。';draw()}
+let raf=0;ql.oninput=hl.oninput=()=>{press(id('wsPre'),null);cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};id('wsPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(id('wsPre'),b);[ql.value,hl.value]=b.dataset.v.split(',');fill(ql);fill(hl);go()};chart(el,()=>tau&&draw());go();
+}
+
+/* --- 一百顆液滴：每顆照卜瓦松分布決定裝幾顆細胞，比例跟算出來的一樣，只是位置打散 --- */
+{
+const LS=[.05,.1,.2,.3,.5,.7,1,1.5,2],sl=id('dpL'),el=id('dpS'),rank=(()=>{const r=rnd(4),a=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.map(v=>(v+.5)/100)})();let l;
+function draw(){const w=el.clientWidth;if(!w)return;const s=w/10,R=s*.43,c=s*.135;el.setAttribute('height',w);let g='';rank.forEach((u,i)=>{let k=0,p=Math.exp(-l),q=p;while(u>q){k++;p*=l/k;q+=p}const x=(i%10+.5)*s,y=((i/10|0)+.5)*s,o=k>1?'var(--coral)':'var(--bone)';
+    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}" fill="${o}" fill-opacity="${k?.2:.05}" stroke="${o}" stroke-opacity="${k?1:.34}" stroke-width="${k?1.6:1.2}"/>`;for(let j=0;j<k;j++){const a=j/k*2*Math.PI+u*6,d=k>1?R*.48:0;g+=`<circle cx="${(x+d*Math.cos(a)).toFixed(1)}" cy="${(y+d*Math.sin(a)).toFixed(1)}" r="${c.toFixed(1)}" fill="${o}"/>`}});el.innerHTML=g}
+function go(){l=LS[sl.value];const p0=Math.exp(-l),p1=l*p0,p2=1-p0-p1,f=v=>v*100>=9.5?Math.round(v*100):num(v*100),q=Math.round(p2/(1-p0)*100);unit('dpLO',l,'顆');outs(id('dpOut'),[['空的',f(p0),'%'],['剛好一顆',f(p1),'%'],['兩顆以上',f(p2),'%']]);
+  id('dpSay').textContent=l<=.1?`${f(p0)}% 的液滴是空的，看起來很浪費。可是有細胞的液滴裡，只有 ${q}% 擠了兩顆以上，資料才乾淨。單細胞實驗會故意放得這麼稀。`:l===1?`平均一顆，剛好一顆的卻只有 ${f(p1)}%，跟空的一樣多。有細胞的液滴裡，${q}% 擠了兩顆以上，條碼全部混在一起。`:`有細胞的液滴裡，${q}% 擠了兩顆以上，就是粉紅色那些。放得越多，空的越少，混在一起的也越多。`;draw()}
+sl.oninput=go;chart(el,()=>l&&draw());go();
+}
+/* 肺晶片的剖面圖：看得到的時候才動 */
+new IntersectionObserver(e=>id('brS').classList.toggle('on',e.at(-1).isIntersecting)).observe(id('brS'));
+}
+
 /* ================= 訊號：從雜訊裡撈心電圖、肌電圖的包絡線 ================= */
 {
 const small=()=>innerWidth<900,FS=1000; // 每秒 1000 點
@@ -461,6 +518,53 @@ function goE(){const f=+ef.value,k=Math.sqrt(Math.PI/2);env=lp(rec,f).map(v=>v*k
   unit('emFO',f,'Hz');outs(id('emOut'),[['晚了',late,'毫秒'],['上下抖動',jit,'%'],['短的那下看到',top,'%']]);
   id('emSay').textContent=how==='raw'?'有正有負，平均起來是零。現在就拿去平滑，只會得到一條平線。':how==='rec'?'負的翻成正的以後，用力的時候明顯比較高，不過還是一根一根的。':f<=3?`太平滑了。曲線晚了 ${late} 毫秒，中間那一下短的只看到 ${top}%。走路時很多肌肉就是短短出力一下。`:f>=15?`跟得很緊，可是一直抖 ${jit}%，分不出是出力在變，還是雜訊。`:`三次用力都看得出來，也不太抖。晚的 ${late} 毫秒是濾波器造成的，錄完之後倒著再濾一次就抵消了。`;drawE()}
 const pickE=k=>{how=k;press(id('emSel'),$(`[data-k=${k}]`,id('emSel')));goE()};id('emSel').onclick=e=>{const b=e.target.closest('button');if(b)pickE(b.dataset.k)};ef.addEventListener('input',()=>pickE('env'));chart(es,drawE);goE();
+}
+
+/* ================= 神經工程：電流叫得醒多遠、從一群神經元猜方向 ================= */
+{
+const small=()=>innerWidth<900;
+/* --- 電刺激：門檻電流 = K × 距離²，脈寬越短門檻越高 --- */
+{
+const PW=[30,60,90,120,180,240,330,450],AR=[.3,.5,.75,1,1.5,2,3,4,6],K=p=>483*(1+229/p)/(1+229/200),EDGE=2.4,c={i:id('smI'),p:id('smP'),a:id('smA')},el=id('smS');let I,P,S,r,q,d,k;
+/* 神經元：排成格子再各自推歪一點，每顆的門檻高低不一樣 */
+const N=(()=>{const g=rnd(8),o=[];for(let j=-7;j<7;j++)for(let i=-19;i<19;i++){const n={x:(i+.5+(g()-.5)*.8)*.5,y:(j+.5+(g()-.5)*.8)*.5,f:Math.exp(.3*gauss(g)),a:g()*6.283};if(Math.abs(n.x)>.78)o.push(n)}return o})();
+function draw(){const w=el.clientWidth;if(!w)return;const sm=w<560,h=sm?262:360,B=h-(sm?66:74),s=Math.min(w/9.4,B/5.1),cx=w*.46,cy=B/2,X=x=>cx+x*s,Y=y=>cy+y*s,f=v=>v.toFixed(1);el.setAttribute('height',h);
+  let g=`<defs><clipPath id="smC"><rect x="0" y="0" width="${w}" height="${B}" rx="3"/></clipPath></defs><g clip-path="url(#smC)"><rect width="${w}" height="${B}" fill="var(--deep)"/><path d="M${f(X(EDGE-.4))} 0H${w}V${B}H${f(X(EDGE+.4))}Z" fill="#fff" fill-opacity=".1"/>`;
+  for(let j=0;j<9;j++)g+=`<path d="M${f(X(EDGE-.05+j*.42))} 0l${f(.8*s)} ${B}" stroke="#fff" stroke-opacity=".13"/>`; // 內囊裡一條一條的神經束
+  g+=`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(1.95*s)}" ry="${f(1.5*s)}" fill="var(--cy)" fill-opacity=".14" stroke="var(--cy)" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r*s)}" fill="var(--coral)" fill-opacity=".2" stroke="var(--coral)" stroke-width="2"/>`;
+  for(const n of N){if(X(n.x)<-9||X(n.x)>w+9)continue;const on=(n.x*n.x+n.y*n.y)*n.f<=r*r,u=on?1:.32,a=X(n.x),b=Y(n.y);g+=`<path d="M${f(a)} ${f(b)}l${f(Math.cos(n.a)*s*.25)} ${f(Math.sin(n.a)*s*.25)}" stroke="${on?'var(--bone)':'#fff'}" stroke-opacity="${u}" stroke-width="1.4"/><circle cx="${f(a)}" cy="${f(b)}" r="${f(s*(on?.085:.07))}" fill="${on?'var(--bone)':'#fff'}" fill-opacity="${u}"/>`}
+  const L=1.27*s,z=Math.sqrt(S/6);g+=`<rect x="${f(cx-L/2)}" y="-2" width="${f(L)}" height="${B+4}" fill="var(--dark)" stroke="var(--on2)" stroke-opacity=".7"/>`;for(const y of[-4,-2,0,2])g+=`<rect x="${f(cx-L/2)}" y="${f(Y(y)-.75*s)}" width="${f(L)}" height="${f(1.5*s)}" fill="var(--on2)" fill-opacity="${y?.42:.12}"/>`;
+  g+=`<rect x="${f(cx-L/2*z)}" y="${f(cy-.75*s*z)}" width="${f(L*z)}" height="${f(1.5*s*z)}" fill="var(--coral)"/><text x="${f(X(-1.95)-4)}" y="${f(Y(-1.12))}" text-anchor="end" class="lit" style="fill:var(--cy)">目標</text><text x="${w-8}" y="20" text-anchor="end" class="lit" style="fill:var(--on)">內囊</text><path d="M10 ${B-10}h${f(s)}m0 -4v8m${f(-s)} 0v-8" stroke="var(--on)" stroke-width="1.5" fill="none"/><text x="${f(18+s)}" y="${B-6}" class="lit" style="fill:var(--on)">1 mm</text></g>`;
+  const y=h-33,Xd=v=>w*(Math.log10(Math.min(1e3,Math.max(.1,v)))+1)/4;g+=`<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".5"/><rect x="${f(Xd(35))}" y="${y-9}" width="${f(w-Xd(35))}" height="9" fill="var(--coral)" fill-opacity=".45"/><rect x="${f(Xd(100))}" y="${y-9}" width="${f(w-Xd(100))}" height="9" fill="var(--coral)"/><text x="${w}" y="${y-15}" text-anchor="end" style="fill:var(--coral)">白金換不過來</text>`;
+  for(const[t,v]of[[.1,'0.1'],[1,'1'],[10,'10'],[100,'100'],[1e3,'µC/cm²']])g+=`<text x="${f(Xd(t))}" y="${h-3}" text-anchor="${t<1?'start':t>100?'end':'middle'}">${v}</text>`;g+=`<path d="M${f(Xd(d))} ${y-11}v14l-7.5 11h15l-7.5 -11z" fill="var(--on)" stroke="var(--on)" stroke-width="2" stroke-linejoin="round"/>`;el.innerHTML=g}
+function go(){I=+c.i.value;P=PW[c.p.value];S=AR[c.a.value];q=I*P/1e3;d=q/(S/100);r=Math.sqrt(I*1e3/K(P));k=Math.log10(d)+Math.log10(q);unit('smIO',I.toFixed(1),'mA');unit('smPO',P,'微秒');unit('smAO',S,'mm²');
+  outs(id('smOut'),[['叫醒的半徑',r.toFixed(1),'mm'],['每下的電荷',q.toFixed(2),'µC'],['電荷密度',d>=10?Math.round(d):d.toFixed(1),'µC/cm²']]);const hit=r>=EDGE-.02;
+  id('smSay').textContent=d>100?`每平方公分要換 ${Math.round(d)} 微庫侖，光滑的白金換不過來，多的會電解水、腐蝕電極。接點要這麼小，表面就得磨粗，或鍍別的材料。`:k>1.85?`Shannon 的公式 k = log D + log Q 算出來是 ${k.toFixed(2)}，超過 1.85。動物實驗裡，刺激到這個程度，組織會受傷。`:d>30?`電荷密度超過 30 µC/cm²，腦部刺激習慣不越過這條線。叫醒的範圍跟大接點一樣，電荷卻擠在更小的地方。`
+    :hit?'碰到內囊了，手腳或臉會抽緊。醫師會把電流降回來，或換另一個接點。':r<.85?'太弱，只叫得醒貼著電極的那幾顆。':P>=180?`脈寬拉長，同樣的電流叫得醒更遠的神經，不過每一下的電荷也多了。短脈衝用的電荷比較省。`:I>=3.5?`半徑 ${r.toFixed(1)} mm。電流變兩倍，半徑只變 1.4 倍，因為門檻跟距離的平方成正比，越外面越難叫醒。`:'還沒碰到內囊。醫師多半從 60 微秒、130 Hz 開始，電流一次加一點，加到症狀緩下來，或出現副作用為止。';draw()}
+let raf=0;for(const j in c)c[j].oninput=()=>{press(id('smPre'),null);cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};id('smPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(id('smPre'),b);const v=b.dataset.v.split(',');['i','p','a'].forEach((j,i)=>{c[j].value=v[i];fill(c[j])});go()};chart(el,()=>I&&draw());go();
+}
+
+/* --- 族群向量：每顆神經元的放電率 = 20 + 15 × cos(手的方向 − 偏好的方向)，放電次數照卜瓦松分布 --- */
+{
+const NS=[1,2,5,10,20,50,100,200],TS=[20,50,100,200,500],TOP=.5,box=id('pvD'),es=id('pvS'),er=id('pvR'),nl=id('pvN'),tl=id('pvT'),r0=rnd(155),pref=Array.from({length:200},()=>r0()*2*Math.PI),rate=(a,b)=>20+15*Math.cos(a-b),DIR=['右','右上','上','左上','左','左下','下','右下'];let to=1,n=0,sp,N,T,out,avg={};
+const ang=(x,y)=>Math.abs(x)+Math.abs(y)<1e-9?pref[0]:Math.atan2(y,x); // 剛好抵消，就猜第一顆偏好的方向
+const turn=a=>Math.abs((a+Math.PI*3)%(2*Math.PI)-Math.PI)*180/Math.PI; // 兩個方向差幾度
+const btns=DIR.map((t,i)=>{const b=document.createElement('button'),a=i*Math.PI/4;b.setAttribute('aria-label','手往'+t);b.style.left=50+40*Math.cos(a)+'%';b.style.top=50-40*Math.sin(a)+'%';b.onclick=()=>{n++;to=i;listen();go()};box.append(b);return b});
+/* 動一次：先把 0.5 秒的放電全部排好，拉滑桿只是多聽或少聽一點 */
+function listen(){const g=rnd(97*n+to+2772),a=to*Math.PI/4;sp=pref.map(p=>{const o=[],f=rate(a,p)/35;for(let t=0;;){t-=Math.log(1-g())/35;if(t>TOP)return o;if(g()<f)o.push(t)}})}
+function mean(){const g=rnd(3),M=240;let s=0;for(let m=0;m<M;m++){const a=g()*2*Math.PI;let x=0,y=0;for(let i=0;i<N;i++){const l=Math.exp(-rate(a,pref[i])*T);let j=0,p=g();while(p>l){j++;p*=g()}const v=j/T-20;x+=v*Math.cos(pref[i]);y+=v*Math.sin(pref[i])}s+=turn(ang(x,y)-a)}return s/M}
+function drawS(){const w=es.clientWidth;if(!w)return;const c=w/2,R=c*.8-(w<300?28:32),f=v=>v.toFixed(1),a=to*Math.PI/4;es.setAttribute('viewBox',`0 0 ${w} ${w}`);let g=`<circle cx="${c}" cy="${c}" r="${f(c*.8)}" fill="none" stroke="#fff" stroke-opacity=".2"/>`,d='';
+  for(let i=0;i<N;i++){const v=Math.max(-1,Math.min(1,(out.c[i]/T-20)/25))*R;d+=`M${f(c)} ${f(c)}L${f(c+v*Math.cos(pref[i]))} ${f(c-v*Math.sin(pref[i]))}`}
+  g+=`<path d="${d}" stroke="var(--on2)" stroke-opacity="${N>60?.5:.85}" stroke-width="${N>60?1:1.6}"/><line x1="${c}" y1="${c}" x2="${f(c+(R+4)*Math.cos(a))}" y2="${f(c-(R+4)*Math.sin(a))}" stroke="var(--cy)" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"/>`;
+  const X=c+R*Math.cos(out.a),Y=c-R*Math.sin(out.a),h=q=>`${f(X-13*Math.cos(out.a+q))} ${f(Y+13*Math.sin(out.a+q))}`;g+=`<line x1="${c}" y1="${c}" x2="${f(X-6*Math.cos(out.a))}" y2="${f(Y+6*Math.sin(out.a))}" stroke="var(--coral)" stroke-width="5" stroke-linecap="round"/><path d="M${f(X)} ${f(Y)}L${h(.5)}L${h(-.5)}Z" fill="var(--coral)" stroke="var(--coral)" stroke-width="2" stroke-linejoin="round"/>`;es.innerHTML=g}
+function drawR(){const w=er.clientWidth;if(!w)return;const h=small()?104:130,A=20,B=h-20,a=to*Math.PI/4,m=Math.min(N,40),L=pref.slice(0,N).map((p,i)=>i).sort((x,y)=>turn(pref[x]-a)-turn(pref[y]-a)),e=(B-A)/m,X=t=>w*t/TOP;er.setAttribute('height',h);let d='';
+  for(let j=0;j<m;j++){const y=A+e*j+e*.12,q=Math.min(e*.76,14);for(const t of sp[L[Math.floor((j+.5)*N/m)]])d+=`M${X(t).toFixed(1)} ${(y+(e*.76-q)/2).toFixed(1)}v${q.toFixed(1)}`}
+  er.innerHTML=`<defs><clipPath id="pvC"><rect x="0" y="0" width="${X(T)}" height="${h}"/></clipPath></defs><rect x="0" y="${A}" width="${w}" height="${B-A}" fill="var(--deep)"/><rect x="0" y="${A}" width="${X(T)}" height="${B-A}" fill="#fff" fill-opacity=".12"/><path d="${d}" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"/><path d="${d}" stroke="var(--bone)" stroke-width="1.6" clip-path="url(#pvC)"/><line x1="${X(T)}" x2="${X(T)}" y1="${A-4}" y2="${B}" stroke="var(--coral)" stroke-width="2"/><text x="0" y="13">一列一顆，越上面越偏好這個方向</text><text x="0" y="${h-4}">0</text><text x="${w}" y="${h-4}" text-anchor="end">0.5 秒</text>`}
+function go(){N=NS[nl.value];T=TS[tl.value]/1e3;const c=sp.map(o=>o.filter(t=>t<=T).length);let x=0,y=0;for(let i=0;i<N;i++){const v=c[i]/T-20;x+=v*Math.cos(pref[i]);y+=v*Math.sin(pref[i])}out={c,a:ang(x,y)};const e=Math.round(turn(out.a-to*Math.PI/4)),m=Math.round(avg[N+'/'+T]??=mean()),ms=T*1e3,hz=1/T,go8=(Math.round(out.a/(Math.PI/4))+8)%8;
+  unit('pvNO',N,'顆');unit('pvTO',Math.round(ms),'毫秒');outs(id('pvOut'),[['這次偏了',e,'度'],['平均偏',m,'度'],['每秒更新',Math.round(hz),'次']]);btns.forEach((b,i)=>{b.setAttribute('aria-pressed',i===to);b.classList.toggle('at',i===go8)});
+  id('pvSay').textContent=N<=2?`只聽 ${N} 顆，頂多知道手偏向它喜歡的那邊，還是反邊，平均偏 ${m} 度。`:m<10&&ms<=100?`平均只偏 ${m} 度，八個方向幾乎不會認錯，一秒更新 ${Math.round(hz)} 次，游標跟得上手。`:m<10?`很準，可是一秒只更新 ${Math.round(hz)} 次，游標會慢半拍，像網路很慢的遊戲。`:ms<=20?`每次只聽 ${Math.round(ms)} 毫秒，一顆平均放不到一下，多一下少一下就差很多。聽久一點，或多聽幾顆。`:`平均偏 ${m} 度。多聽幾顆、聽久一點都會更準：兩個相乘變四倍，誤差大約減半。`;drawS();drawR()}
+let raf=0;nl.oninput=tl.oninput=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};listen();chart(es,()=>out&&drawS());chart(er,()=>out&&drawR());go();
+}
 }
 
 /* ================= 影像：CT 重建、MRI 對比、超音波 ================= */

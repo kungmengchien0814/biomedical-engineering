@@ -1,11 +1,10 @@
-/* 互動：3D 模型、心臟、神經、肌肉、呼吸、腎臟、回授、受力、材料、血流、字卡、自測、進度。內容資料在 data.js。 */
+/* 互動：3D 模型、心臟、神經、肌肉、呼吸、腎臟、回授、受力、材料、血流、訊號、影像、字卡、自測、進度。內容資料在 data.js。 */
 {
 const VER=new URL(document.currentScript.src).search; // 模型跟著這個檔案的 ?v= 換版本
 const id=i=>document.getElementById(i),$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const press=(box,b)=>$$('button',box).forEach(x=>x.setAttribute('aria-pressed',x===b));
 const outs=(el,rows)=>{el.innerHTML=rows.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<small>${u||''}</small></dd></div>`).join('')};
-const comma=v=>Math.round(v).toLocaleString('en-US');
 const fill=e=>e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%');
 const unit=(i,v,u)=>{id(i).innerHTML=`${v}<small>${u}</small>`};
 /* 圖隨寬度重畫 */
@@ -416,6 +415,122 @@ const go=()=>{const s=+st.value,k=1-s/100,q=k**4*100,f=v=>v>=10?Math.round(v):v.
 st.addEventListener('input',go);chart(el,draw);go();
 }
 
+/* 固定的亂數：每次打開，圖都一樣 */
+const rnd=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+
+/* ================= 訊號：從雜訊裡撈心電圖、肌電圖的包絡線 ================= */
+{
+const small=()=>innerWidth<900,FS=1000; // 每秒 1000 點
+/* 二階巴特沃斯濾波器，用雙線性轉換做成數位的。gain：高通和低通串起來，頻率 f 剩下幾倍 */
+const bw=(x,f,up)=>{const k=Math.tan(Math.PI*f/FS),n=1/(1+Math.SQRT2*k+k*k),b=up?n:k*k*n,c=up?-2*b:2*b,a1=2*(k*k-1)*n,a2=(1-Math.SQRT2*k+k*k)*n,y=new Float64Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=b*(x[i]+x2)+c*x1-a1*y1-a2*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v}return y};
+const hp=(x,f)=>bw(x,f,1),lp=(x,f)=>bw(x,f),tw=f=>Math.tan(Math.PI*f/FS),gain=(f,h,l)=>1/Math.sqrt(1+(tw(h)/tw(f))**4)/Math.sqrt(1+(tw(f)/tw(l))**4),rms=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length);
+/* 心電圖用 ECGSYN 的方程式，調成 V5 導程的樣子，每分鐘 72 下；PR 段當零，R 波頂點 1 mV。前面多算 30 下，讓高通濾波穩定 */
+const PER=Math.round(FS*60/72),LEAD=PER*30,WIN=2400,N=LEAD+WIN,IN=Math.round(PER*.32);
+const beat=(()=>{const D=Math.PI/180,W=[[-70,.65,.25],[-15,-1.5,.1],[0,30,.1],[15,-1.5,.1],[105,.75,.32]],b=new Float64Array(PER);let z=0;
+  for(let i=0;i<PER*6;i++){const th=2*Math.PI*(i%PER)/PER-Math.PI;let d=-z;for(const[t,a,s]of W){let q=th-t*D;q-=2*Math.PI*Math.round(q/2/Math.PI);d-=a*q*Math.exp(-q*q/2/s/s)}z+=d/FS;b[i%PER]=z}
+  const pr=b[Math.round(PER*140/360)],R=Math.max(...b);return b.map(v=>(v-pr)/(R-pr))})();
+const PK=beat.indexOf(1),ST=75,PR=Math.round(PER/9),ecg=Float64Array.from({length:N},(_,i)=>beat[(i+IN)%PER]); // ST 段量在 J 點，R 波後 75 毫秒
+const r1=rnd(7),mus=lp(hp(Float64Array.from({length:N},()=>gauss(r1)),30),180),mk=.02/rms(mus),HP=[.05,.1,.15,.25,.5,.67,1,1.5,2,3],CM=1500,WAN=.3,WF=.25; // 肌肉雜訊 0.02 mV；兩片電極一起被抬高 1500 mV；呼吸飄動 0.3 mV、每分鐘 15 次
+const c={m:id('sgM'),h:id('sgH'),l:id('sgL')},el=id('sgS');let K;
+function calc(){const h=HP[c.h.value],l=+c.l.value,sig=lp(hp(ecg,h),l),mu=lp(hp(mus,h),l);let at=LEAD;for(let i=LEAD;i<LEAD+PER;i++)if(sig[i]>sig[at])at=i;
+  const base=sig[at-PR];K={h,l,sig,mu,ac:CM*10**(-c.m.value/20)*gain(60,h,l),dr:WAN*gain(WF,h,l),r:sig[at]-base,st:sig[at+ST]-base-beat[(PK+ST)%PER]}}
+function draw(){const w=el.clientWidth;if(!w)return;const h=small()?232:330,T=26,B=22,X=i=>w*i/WIN,Y=v=>T+(h-T-B)*(1.4-v)/2;el.setAttribute('height',h);let g=`<defs><clipPath id="sgC"><rect x="0" y="${T}" width="${w}" height="${h-T-B}"/></clipPath></defs>`;
+  for(let i=0;i<=WIN;i+=200)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${h-B}" stroke="var(--coral)" stroke-opacity=".2"/>`;for(let v=-.5;v<=1;v+=.5)g+=`<line x1="0" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--coral)" stroke-opacity="${v?.2:.42}"/>`;
+  const line=f=>{let d='';for(let i=0;i<=WIN-2;i+=2)d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(f(i)).toFixed(1);return d},s=2*Math.PI/FS,slow=i=>K.sig[LEAD+i]+K.dr*Math.sin(WF*s*(i-300)),R=PK-IN+PER;
+  if(Math.abs(K.st)>.045&&K.dr<.1)for(const r of[R-PER,R,R+PER]){let a='',b='';for(let i=r+45;i<=r+160;i+=5){a+=(a?'L':'M')+X(i)+' '+Y(slow(i));b='L'+X(i)+' '+Y(ecg[LEAD+i])+b}g+=`<path d="${a}${b}Z" fill="var(--coral)" fill-opacity=".5"/>`} // 被拉低的 ST 段塗滿
+  g+=`<g clip-path="url(#sgC)" fill="none" stroke-linejoin="round"><path d="${line(i=>slow(i)+mk*K.mu[LEAD+i]+K.ac*Math.sin(60*s*i))}" stroke="var(--on)" stroke-width="2"/><path d="${line(i=>ecg[LEAD+i])}" stroke="var(--coral)" stroke-width="1.8" stroke-dasharray="1.5 4" stroke-linecap="round"/></g>`;
+  /* 波的名字：放在兩條線的外側，不蓋到線 */
+  if(K.ac<.13)for(const[n,i,q,o]of[['P',R-162,40,-9],['R',R+26,0,0],['T',R+243,50,-9],['ST 段',R+100,55,19]]){let y=o>0?-1e9:1e9;for(let k=i-q;k<=i+q;k+=5)for(const v of[slow(k),ecg[LEAD+k]])y=o>0?Math.max(y,Y(v)):Math.min(y,Y(v));g+=`<text x="${X(i)}" y="${n==='R'?Y(.95):Math.min(y+o,h-B-3)}" text-anchor="${n==='R'?'start':'middle'}" style="fill:var(--coral)">${n}</text>`}
+  g+=`<text x="0" y="14" style="fill:var(--on)">螢幕上看到的</text><text x="${w}" y="14" text-anchor="end" style="fill:var(--coral)">點線：心臟真正的訊號</text><text x="0" y="${h-5}">一格 0.2 秒、0.5 mV</text>`;el.innerHTML=g}
+const mv=v=>Math.abs(v)<.005?'0':(v<0?'−':'')+Math.abs(v).toFixed(2),au=v=>v>=.995?[v.toFixed(1),'mV']:[v>=.01?Math.round(v*1000):(v*1000).toFixed(1),'µV'];
+function go(){calc();const[a,b]=au(K.ac),lost=Math.round((1-K.r)*100);unit('sgMO',c.m.value,'dB');unit('sgHO',K.h,'Hz');unit('sgLO',K.l,'Hz');
+  outs(id('sgOut'),[['60 Hz',a,b],['R 波高',K.r.toFixed(2),'mV'],['ST 段偏移',mv(K.st),'mV'],['基線飄動',K.dr.toFixed(2),'mV']]);
+  id('sgSay').textContent=K.ac>.1?`60 Hz 還剩 ${a} ${b}，${K.ac>.8?'整條線都被蓋住':'小小的 P 波已經看不出來'}。把 CMRR 往右拉，每 20 dB 少十倍。`:K.st<-.045?`線平穩了，ST 段卻被拉低 ${Math.abs(K.st).toFixed(2)} mV。真的低 0.05 mV 就要懷疑心肌缺血，這裡卻是高通濾波做出來的假象。${lost>=15?`R 波也被削矮 ${lost}%。`:''}`
+    :lost>=10?`R 波被削矮 ${lost}%。尖峰是很多高頻疊出來的，低通壓得太低，尖峰就鈍了。`:K.dr>.15?'波形是對的，只是跟著呼吸上下飄。要量 ST 段的時候，寧可留著飄動，也不要弄歪形狀。':'雜訊、飄動、變形都不大。';draw()}
+let raf=0;for(const k in c)c[k].addEventListener('input',()=>{press(id('sgPre'),null);cancelAnimationFrame(raf);raf=requestAnimationFrame(go)});
+id('sgPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(id('sgPre'),b);const v=b.dataset.v.split(',');['m','h','l'].forEach((k,i)=>{c[k].value=v[i];fill(c[k])});go()};
+chart(el,draw);go();
+/* 肌電圖：20 Hz 以上的隨機雜訊，乘上出力大小。三次用力，單位毫秒 */
+const EN=2400,PRE=600,sg=x=>1/(1+Math.exp(-x)),push=B=>Float64Array.from({length:EN+PRE},(_,i)=>B.reduce((s,[a,b,h])=>s+h*sg((i-PRE-a)/14)*sg((b-i+PRE)/14),0)),A=push([[180,620,1],[900,1010,.55],[1420,1900,.8]]),A2=push([[900,1010,.55]]);
+const r2=rnd(21),wn=hp(Float64Array.from({length:EN+PRE+20000},()=>gauss(r2)),20),ws=rms(wn),raw=A.map((a,i)=>(a+.03)*wn[i]/ws),rec=raw.map(Math.abs),flat=wn.subarray(EN+PRE).map(v=>Math.abs(v)/ws),TOP=Math.max(...A2),ef=id('emF'),es=id('emS');let how='env',env;
+function drawE(){const w=es.clientWidth;if(!w)return;const h=small()?212:290,T=26,B=22,hi=how==='env'?1.45:3.1,lo=how==='raw'?-3.1:0,X=i=>w*i/EN,Y=v=>T+(h-T-B)*(hi-v)/(hi-lo),line=(f,s)=>{let d='';for(let i=0;i<EN;i+=s)d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(f[PRE+i]).toFixed(1);return d};es.setAttribute('height',h);let g='';
+  for(let t=0;t<=EN;t+=400)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${h-B}" stroke="#fff" stroke-opacity=".12"/>`;g+=`<line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".5"/>`;
+  g+=`<path d="${line(A,8)}L${w} ${Y(0)}L0 ${Y(0)}Z" fill="var(--cy)" fill-opacity=".34"/>`+(how==='env'?`<path d="${line(rec.map(v=>v*.42),3)}" fill="none" stroke="var(--on2)" stroke-opacity=".34" stroke-width="1"/><path d="${line(env,6)}" fill="none" stroke="var(--coral)" stroke-width="3" stroke-linejoin="round"/>`:`<path d="${line(how==='raw'?raw:rec,2)}" fill="none" stroke="var(--coral)" stroke-width="1.2"/>`);
+  g+=`<text x="0" y="14" style="fill:var(--coral)">${{raw:'貼片量到的',rec:'整流後',env:'包絡線'}[how]}</text><text x="${w}" y="14" text-anchor="end" style="fill:var(--cy)">淺藍：肌肉真正出的力</text><text x="0" y="${h-5}">0</text><text x="${w}" y="${h-5}" text-anchor="end">2.4 秒</text>`;es.innerHTML=g}
+function goE(){const f=+ef.value,k=Math.sqrt(Math.PI/2);env=lp(rec,f).map(v=>v*k);const q=lp(flat,f).subarray(2000),m=q.reduce((s,v)=>s+v,0)/q.length,jit=Math.round(rms(q.map(v=>v-m))/m*100),late=Math.round(Math.SQRT1_2/Math.PI/f*1000),top=Math.round(Math.max(...lp(A2,f))/TOP*100);
+  unit('emFO',f,'Hz');outs(id('emOut'),[['晚了',late,'毫秒'],['上下抖動',jit,'%'],['短的那下看到',top,'%']]);
+  id('emSay').textContent=how==='raw'?'有正有負，平均起來是零。現在就拿去平滑，只會得到一條平線。':how==='rec'?'負的翻成正的以後，用力的時候明顯比較高，不過還是一根一根的。':f<=3?`太平滑了。曲線晚了 ${late} 毫秒，中間那一下短的只看到 ${top}%。走路時很多肌肉就是短短出力一下。`:f>=15?`跟得很緊，可是一直抖 ${jit}%，分不出是出力在變，還是雜訊。`:`三次用力都看得出來，也不太抖。晚的 ${late} 毫秒是濾波器造成的，錄完之後倒著再濾一次就抵消了。`;drawE()}
+const pickE=k=>{how=k;press(id('emSel'),$(`[data-k=${k}]`,id('emSel')));goE()};id('emSel').onclick=e=>{const b=e.target.closest('button');if(b)pickE(b.dataset.k)};ef.addEventListener('input',()=>pickE('env'));chart(es,drawE);goE();
+}
+
+/* ================= 影像：CT 重建、MRI 對比、超音波 ================= */
+{
+const small=()=>innerWidth<900;
+/* 切面圖存在 data.js，灰階除以 25 是組織編號。快捲到的時候才算，不拖慢開頁 */
+const cut=k=>new Promise((ok,no)=>{const m=new Image;m.onerror=no;m.onload=()=>{const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0);const d=g.getImageData(0,0,m.width,m.height).data;ok(Uint8Array.from({length:d.length/4},(_,i)=>Math.round(d[i*4]/25)))};m.src='data:image/png;base64,'+CUTS[k]});
+const near=(e,fn)=>{const o=new IntersectionObserver(r=>{if(r.some(x=>x.isIntersecting)){o.disconnect();fn()}},{rootMargin:'900px 0px'});o.observe(e)},rest=()=>new Promise(r=>setTimeout(r));
+const put=(cv,w,h,f)=>{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),m=g.createImageData(w,h);for(let i=0,j=0;i<w*h;i++,j+=4){m.data[j]=m.data[j+1]=m.data[j+2]=f(i);m.data[j+3]=255}g.putImageData(m,0,0);cv.parentElement.classList.add('on')};
+
+/* --- CT：平行射束，每 1° 一張影子，共 180 張。影子和濾波先算好，動滑桿只重做「抹回去」 --- */
+{
+const n=192,M=272,K=180,PX=1.75,TOP=22,H=150,c0=(n-1)/2,m0=(M-1)/2,STEP=[2,3,4,5,6,9,10,12,15,18,20,30,36,45,60,90,180],I0=2.5e5,HU=[-1000,-100,45,-800,100,230,110,300,1000],WIN={soft:[40,400],lung:[-700,1500],bone:[300,2000]};
+const ca=id('ctA'),cd=id('ctD'),cv=id('ctC'),sv=id('ctP'),C=new Float32Array(K),D=new Float32Array(K),img=new Float32Array(n*H),roi=[];let P,F,G,E,win='soft',way='fbp';
+for(let k=0;k<K;k++){C[k]=Math.cos(k*Math.PI/K);D[k]=Math.sin(k*Math.PI/K)}for(let y=0;y<H;y++)for(let x=0;x<n;x++)if((x-97.5)**2+(y+TOP-67.5)**2<64)roi.push(y*n+x); // 量雜訊的地方：心腔裡一塊均勻的血
+function say(sd){const N=STEP[ca.value],d=cd.value/100;unit('ctAO',N,'個');unit('ctDO',cd.value,'%');outs(id('ctOut'),[['心臟裡的雜訊',sd==null?'–':'±'+Math.round(sd),sd==null?'':'HU'],['劑量',(6.1*d).toFixed(1),'mSv'],['天然背景輻射',(6.1*d/2.37).toFixed(1),'年']]);
+  id('ctSay').textContent=way!=='fbp'?(N<=12?`只有 ${N} 張影子，抹回去就是幾條交叉的光帶。`:'張數夠了，還是糊成一團。每個點都被抹成一圈光暈，疊起來就沒有邊緣。按「先濾波再抹」比比看。'):N<=10?`只有 ${N} 個角度，光暈抵消得不乾淨，到處都是放射狀的條紋。這叫條狀假影。`:N<=45?'輪廓清楚了：兩邊黑的是肺，中間亮的是心臟，下面是脊椎。條紋還在，再多照幾個角度。':d<=.3?`條紋不見了，換成滿滿的顆粒。雜訊跟劑量的平方根成反比，剩 ${cd.value}% 的劑量，雜訊是 ${(1/Math.sqrt(d)).toFixed(1)} 倍。`
+    :win==='lung'?'肺窗：肺裡的血管和支氣管跑出來了，其他地方全部變白。':win==='bone'?'骨窗：看得出骨頭外面硬、裡面鬆，心臟和肌肉的灰階擠在一起。':'軟組織窗：打了顯影劑的血最亮，中間那道斜的是心室中隔。肺太黑，換成肺窗才看得到裡面。'}
+function go(){if(!F)return say();const N=STEP[ca.value],j=K/N,a=Math.PI/N,s=Math.sqrt(N/K/I0/cd.value*100),fb=way==='fbp',S0=fb?F:P,S1=fb?E:G;img.fill(0); // 總劑量固定，張數越多，每張分到的光子越少
+  for(let k=0;k<K;k+=j){const o=k*M,ck=C[k],dk=D[k];for(let y=0;y<H;y++){let t=(y+TOP-c0)*dk-c0*ck+m0,b=y*n;for(let x=0;x<n;x++,b++,t+=ck){const i=t|0,f=t-i,q=o+i;img[b]+=(S0[q]+s*S1[q])*(1-f)+(S0[q+1]+s*S1[q+1])*f}}}
+  if(fb){const[l,w]=WIN[win];put(cv,n,H,i=>((img[i]*a-1)*1000-l+w/2)/w*255)}else{let lo=1e9,hi=-1e9;for(const v of img){if(v<lo)lo=v;if(v>hi)hi=v}put(cv,n,H,i=>(img[i]-lo)/(hi-lo)*255)}
+  put(sv,M,K,i=>(i/M|0)%j?16:18+P[i]*1.75);
+  let q=0,z=0;for(const i of roi){const v=img[i]*a*1000;q+=v;z+=v*v}q/=roi.length;say(fb?Math.sqrt(Math.max(0,z/roi.length-q*q)):null)}
+near(cv,async()=>{const L=await cut('chest'),mu=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let s=0;for(const a of[0,1])for(const b of[0,1])s+=HU[L[(2*y+a)*2*n+2*x+b]];mu[y*n+x]=1+s/4000} // 吸收係數，水是 1
+  const p=new Float32Array(K*M),e=new Float32Array(K*M),r=rnd(5),h=i=>i?i%2?-1/(Math.PI*i)**2:0:.25,ker=new Float32Array(2*M);for(let i=1-M;i<M;i++)ker[M+i]=h(i)/2+(h(i-1)+h(i+1))/4; // 斜坡濾波器，乘上 Hann 視窗
+  for(let k=0;k<K;k++){const o=k*M,ck=C[k],dk=D[k],u=(ck+dk)/4,w=(ck-dk)/4,sub=[u,w,-w,-u];for(let y=0;y<n;y++)for(let x=0,t=(y-c0)*dk-c0*ck+m0;x<n;x++,t+=ck){const v=mu[y*n+x]/4;if(v>.001)for(let q=0;q<4;q++){const s=t+sub[q],i=s|0,f=s-i;p[o+i]+=v*(1-f);p[o+i+1]+=v*f}}
+    for(let i=0;i<M;i++)e[o+i]=gauss(r)*Math.exp(.01*PX*p[o+i])/(.02*PX);if(k%30===29)await rest()} // 每個像素拆成四小塊，分給最近的兩格偵測器。e：光子數的統計雜訊，水的吸收係數取 0.02 /mm
+  const filt=async p=>{const o=new Float32Array(K*M);for(let k=0;k<K;k++){for(let i=0;i<M;i++){let s=0;for(let j=0;j<M;j++)s+=p[k*M+j]*ker[M+i-j];o[k*M+i]=s}if(k%20===19)await rest()}return o};
+  E=await filt(e);G=e;P=p;F=await filt(p);go()});
+let raf=0;ca.oninput=cd.oninput=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};
+for(const[b,f]of[['ctWay',k=>way=k],['ctWin',k=>win=k]])id(b).onclick=e=>{const x=e.target.closest('button');if(x){press(id(b),x);f(x.dataset.k);if(b==='ctWin'&&way!=='fbp'){way='fbp';press(id('ctWay'),$('[data-k=fbp]',id('ctWay')))}go()}};say();
+}
+
+/* --- MRI：自旋回波的訊號公式，T1、T2、質子密度用 BrainWeb 的組織參數 --- */
+{
+const W=320,H=384,T1=[1,2569,833,500,350,900,1],T2=[1,329,83,70,70,47,1],PD=[0,1,.86,.77,1,1,0],NM=['','腦脊髓液','灰質','白質'],CO=['','var(--cy)','var(--coral)','var(--bone)'],LT=[200,250,300,400,500,600,800,1000,1250,1500,2000,2500,3000,4000,5000,6000],tr=id('mrR'),te=id('mrE'),cv=id('mrC'),el=id('mrS');let L,z1,z2,R,E,s;
+const up=(k,t)=>PD[k]*(1-Math.exp(-t/T1[k]));
+function draw(){const w=el.clientWidth;if(!w)return;const h=small()?150:200,T=24,B=20,gap=22,wl=(w-gap)*.6,x1=wl+gap,X=t=>wl*Math.sqrt(t/6000),Z=t=>x1+(w-x1)*Math.sqrt(t/200),Y=v=>T+(h-T-B)*(1-v);el.setAttribute('height',h);let g='';
+  for(const[a,b]of[[0,wl],[x1,w]])g+=`<line x1="${a}" x2="${b}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".5"/>`;
+  for(const k of[1,2,3]){const ln=(f,a,b,Q)=>{let d='';for(let i=0;i<=40;i++){const t=(Math.sqrt(a)+(Math.sqrt(b)-Math.sqrt(a))*i/40)**2;d+=(i?'L':'M')+Q(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}return d},m=up(k,R),dn=t=>m*Math.exp(-t/T2[k]);
+    for(const[f,a,b,Q,o]of[[t=>up(k,t),0,R,X,1],[t=>up(k,t),R,6000,X,.28],[dn,0,E,Z,1],[dn,E,200,Z,.28]])g+=`<path d="${ln(f,a,b,Q)}" fill="none" stroke="${CO[k]}" stroke-width="2.4" stroke-opacity="${o}"/>`}
+  for(const x of[X(R),Z(E)])g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 4"/>`;for(const k of[1,2,3])g+=`<circle cx="${Z(E)}" cy="${Y(s[k])}" r="4.5" fill="${CO[k]}" stroke="var(--dark)" stroke-width="1.5"/>`;
+  g+=`<text x="0" y="13">隔 TR 再打：慢慢長回來</text><text x="${w}" y="13" text-anchor="end">等 TE 才聽：散掉</text>`;
+  for(const[p,t,n,a]of[[X,0,'0','start'],[X,500,'0.5','middle'],[X,2000,'2','middle'],[X,6000,'6 秒','end'],[Z,0,'0','start'],[Z,50,w<330?'':'0.05','middle'],[Z,200,'0.2 秒','end']])g+=`<text x="${p(t)}" y="${h-4}" text-anchor="${a}">${n}</text>`;el.innerHTML=g}
+function go(){R=LT[tr.value];E=+te.value;s=T1.map((_,k)=>up(k,R)*Math.exp(-E/T2[k]));const mx=Math.max(s[1],s[2],s[3]);unit('mrRO',comma(R),'毫秒');unit('mrEO',E,'毫秒');
+  id('mrBar').innerHTML=[1,2,3].map(k=>`<div><span>${NM[k]}</span><b>${Math.round(s[k]*100)}%</b><i style="--b:${(s[k]*100).toFixed(1)}%;--c:${CO[k]}"></i></div>`).join('');
+  id('mrSay').textContent=mx<.12?'等太久，訊號幾乎散光了，畫面只剩顆粒。':R<=800&&E<=30?'T1 加權：腦脊髓液最黑，白質比灰質亮，適合看構造。正中間黑黑的是腦室，裡面裝的就是腦脊髓液。':R>=2500&&E>=70?'T2 加權：黑白反過來，水最亮。水腫、發炎的地方水比較多，病灶會自己跳出來。':R>=2500&&E<=30?'質子密度加權：隔得夠久、聽得夠早，T1 和 T2 都插不上手，只剩氫的多寡，所以差別很小。':s[3]/s[2]>.92&&s[3]/s[2]<1.08?'灰質和白質變得一樣亮，分不出來了。T1 讓白質亮，T2 讓灰質亮，兩個剛好打平。':'在中間。把 TR、TE 往兩端推，黑白的差別會更明顯。';
+  draw();if(!L)return;const v=Float32Array.from(L,k=>s[k]),sg=.012;
+  put(cv,W,H,i=>{const x=i%W,y=i/W|0;let a=v[i]*4;a+=(x?v[i-1]:0)+(x<W-1?v[i+1]:0)+(y?v[i-W]:0)+(y<H-1?v[i+W]:0);return Math.hypot(a/8+sg*z1[i],sg*z2[i])/mx*238})}
+let raf=0;tr.oninput=te.oninput=()=>{press(id('mrPre'),null);cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};
+id('mrPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(id('mrPre'),b);[tr.value,te.value]=b.dataset.v.split(',');fill(tr);fill(te);go()};
+near(cv,async()=>{const l=await cut('head'),r=rnd(9);z1=Float32Array.from(l,()=>gauss(r));z2=Float32Array.from(l,()=>gauss(r));L=l;go()});chart(el,draw);go();
+}
+
+/* --- 超音波：隨機的散射點乘上組織的回音強弱，用跟波長成正比的脈衝去模糊，再加衰減和電子雜訊 --- */
+{
+const nx=200,nz=560,DX=.5,DZ=.25,DB=[-60,2,-7,-9,0,-5,6,-34,16,10],AT=[.5,.5,.5,.5,.5,.5,.5,.2,14,12],uf=id('usF'),cv=id('usC'),ln=id('usL'); // 組織編號：1 皮膚 2 脂肪 3 肌肉 4 肝 5 腎皮質 6 腎竇 7 血管 8 骨頭 9 腸子裡的氣
+let re,im,n1,n2,at,ed;const bell=s=>{const R=Math.max(1,Math.ceil(2.6*s)),k=[];let q=0;for(let i=-R;i<=R;i++){const v=Math.exp(-i*i/2/s/s);k.push(v);q+=v*v}return[R,k.map(v=>v/Math.sqrt(q))]};
+function go(){const f=+uf.value/2,lam=1.54/f,deep=60/f,show=f%1?f.toFixed(1):f;unit('usFO',show,'MHz');outs(id('usOut'),[['波長',lam.toFixed(2),'mm'],['看得到多深',Math.round(deep),'公分'],['回音要等',Math.round(deep*2/100/1540*1e6),'微秒']]);
+  ln.hidden=deep>=13.5;ln.style.top=deep/14*100+'%';id('usSay').textContent=deep>=13.5?`${show} MHz 看得到肝臟後面的腎臟，掃肚子多半用這一段。代價是顆粒粗：比一個波長（${lam.toFixed(2)} mm）小的東西分不開。`:deep>=8.5?'腎臟快聽不到了。頻率越高看得越細，可是深處的回音一來一回都被組織吃掉。':`看得很細，但只到 ${Math.round(deep)} 公分，腎臟整個不見。高頻留給淺的地方：甲狀腺、肌腱、手腳的血管。`;
+  if(!re)return;const[Rz,kz]=bell(Math.max(.35,.5*lam/DZ)),[Rx,kx]=bell(Math.max(.35,1.5*lam/DX)),q=nx*nz,a0=new Float32Array(q),b0=new Float32Array(q),a1=new Float32Array(q),b1=new Float32Array(q);
+  for(let i=0;i<q;i++){const g=10**(-at[i]*f/20);let a=re[i],b=im[i];if(ed[i]){const p=4*Math.PI*(i/nx|0)*DZ/lam,m=ed[i]>1?9:3.2;a+=m*Math.cos(p);b+=m*Math.sin(p)}a0[i]=a*g;b0[i]=b*g}
+  for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){let a=0,b=0;for(let u=Math.max(-Rz,-z);u<=Rz&&z+u<nz;u++){const w=kz[u+Rz],i=(z+u)*nx+x;a+=a0[i]*w;b+=b0[i]*w}a1[z*nx+x]=a;b1[z*nx+x]=b}
+  put(cv,nx,nz,i=>{const x=i%nx;let a=n1[i]*.001,b=n2[i]*.001;for(let u=Math.max(-Rx,-x);u<=Rx&&x+u<nx;u++){const w=kx[u+Rx];a+=a1[i+u]*w;b+=b1[i+u]*w}return(20*Math.log10(Math.hypot(a,b)+1e-9)+Math.min(50,(i/nx|0)*DZ/10*f)+30)*5.1})} // 電子雜訊在 −60 dB；深處的回音最多補回 50 dB
+near(cv,async()=>{const L=await cut('side'),r=rnd(3),q=nx*nz,lab=i=>L[(i/nx>>1)*nx+i%nx],mk=f=>Float32Array.from({length:q},(_,i)=>gauss(r)*Math.SQRT1_2*f(i));at=new Float32Array(q);ed=new Uint8Array(q);const amp=i=>10**(DB[lab(i)]/20);im=mk(amp);n1=mk(()=>1);n2=mk(()=>1);
+  for(let i=0;i<q;i++){at[i]=(i<nx?0:at[i-nx])+AT[lab(i)]*2*DZ/10;if(i>=nx*3&&lab(i)!==lab(i-nx))ed[i]=lab(i)>7?2:1}re=mk(amp);go()}); // at：每 MHz 來回一共衰減幾 dB
+let raf=0;uf.oninput=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(go)};go();
+}
+}
+
 /* ================= 字卡 ================= */
 let openMiss;const refresh=[];
 const NEW=12,card={open:false,w:null,last:[],early:null}; // 一天最多 12 張新的
@@ -506,7 +621,7 @@ id('expB').onclick=async()=>{const d=new Date().toLocaleDateString('sv'),name=`�
 /* 匯入：每一筆比作答時間，新的留下來 */
 function merge(o){const now=Date.now(),T=v=>num(v?.t,0,now)??0,map=(k,f)=>{if(o[k]&&typeof o[k]==='object')for(const[n,v]of Object.entries(o[k])){if(n==='__proto__'||n.length>80||!v||typeof v!=='object')continue;const x=f(v);if(x&&(!S[k][n]||x.t>S[k][n].t))S[k][n]=x}};
   map('done',v=>({v:v.v?1:0,t:T(v)}));const lv=v=>{const l=num(v.l,0,OUT);return l===null?null:{l:Math.round(l),t:T(v)}};map('cards',lv);map('miss',lv);map('qz',v=>{const s=num(v.s,0,99),n=num(v.n,1,99);return s===null||n===null?null:{s,n,t:T(v)}});
-  const b=o.best,s=num(b?.s,0,12),n=num(b?.n??12,1,12);if(s!==null&&n&&(!S.best||s/n>S.best.s/(S.best.n||12)))S.best={s,n,t:T(b)};
+  const b=o.best,s=num(b?.s,0,99),n=num(b?.n??12,1,99);if(s!==null&&n&&(!S.best||s/n>S.best.s/(S.best.n||12)))S.best={s,n,t:T(b)};
   if(o.at&&READ.includes(o.at.k)&&(!S.at||T(o.at)>S.at.t))S.at={k:o.at.k,h:String(o.at.h||'').slice(0,60),t:T(o.at)};
   const f=o.fresh;if(f&&f.d===today().d)S.fresh.n=Math.max(S.fresh.n,num(f.n,0,99)??0)}
 id('impB').onclick=()=>id('impF').click();

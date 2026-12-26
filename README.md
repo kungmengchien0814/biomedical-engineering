@@ -1,6 +1,6 @@
 # 人體規格書：醫學工程互動教材
 
-把人體當成一台機器來讀的自學網站，寫給工程背景、準備念醫工所的人。有可以旋轉、點選的 3D 人體，還有心臟、神經、肌肉、呼吸、腎臟、關節受力、植入物材料和血流的互動模型，數字都在瀏覽器裡現場計算。手機優先、純靜態，不需要建置工具或後端。
+把人體當成一台機器來讀的自學網站，寫給工程背景、準備念醫工所的人。有可以旋轉、點選的 3D 人體，還有心臟、神經、肌肉、呼吸、腎臟、關節受力、植入物材料、血流、心電圖濾波、CT、MRI 和超音波的互動模型，數字和影像都在瀏覽器裡現場計算。手機優先、純靜態，不需要建置工具或後端。
 
 網址：<https://kungmengchien.uk/biomedical-engineering/>
 
@@ -20,9 +20,11 @@
 | 受力 | 生物力學 | 手肘的靜力平衡；做不同動作時髖關節承受的力 |
 | 材料 | 生醫材料 | 換人工髖關節柄的材料和直徑，看骨頭分到多少力；生物相容性要評估的項目 |
 | 血流 | 生物流體 | 血管變窄時的流量、各段血管的雷諾數 |
+| 訊號 | 醫用電子 | 調放大器的 CMRR 和濾波器，看 60 Hz、呼吸飄動和 ST 段假象怎麼消長；肌電圖整流、抹平成包絡線；漏電流對人的影響 |
+| 影像 | 醫學影像 | 把人體模型橫切一刀，在瀏覽器裡重建 CT：調角度、劑量、窗；調 TR、TE 看 MRI 的黑白怎麼變；調超音波頻率看解析度和深度的取捨 |
 | 上市 | 醫工概論 | 設計管制流程、台灣的醫療器材分級、常見標準 |
-| 字根 | 醫學英文 | 200 張字卡（間隔複習）：拆字根 36 張、各章詞彙 97 張、看圖認部位 67 張；各章詞彙表 |
-| 自測 | 全部 | 73 題選擇題（可以混合，也可以選一章）、15 種數字隨機的計算題；選擇題答錯的隔天再考 |
+| 字根 | 醫學英文 | 220 張字卡（間隔複習）：拆字根 36 張、各章詞彙 117 張、看圖認部位 67 張；各章詞彙表 |
+| 自測 | 全部 | 88 題選擇題（可以混合，也可以選一章）、22 種數字隨機的計算題；選擇題答錯的隔天再考 |
 
 ## 模型的依據
 
@@ -39,6 +41,11 @@
 | 髖關節 | Bergmann 等人的體內量測，以體重的百分比表示 |
 | 人工髖關節柄 | 柄和骨頭當成並聯彈簧，只算軸向 |
 | 血管變窄 | 泊肅葉定律 |
+| 心電圖 | 波形用 ECGSYN 的方程式，調成 V5 導程的樣子；濾波器是二階巴特沃斯，只往前算；共模電壓 1.5 V |
+| 肌電圖 | 20 Hz 以上的隨機雜訊乘上出力大小，整流後用二階巴特沃斯低通 |
+| CT | 平行射束、每 1° 一張，斜坡濾波器加 Hann 視窗的濾波反投影；雜訊照光子數的統計，100% 劑量取 6.1 mSv |
+| MRI | 自旋回波公式，T1、T2、質子密度用 BrainWeb 的組織參數 |
+| 超音波 | 隨機散射點和跟波長成正比的脈衝，衰減每公分每 MHz 0.5 dB，來回 60 dB 當作看得到的極限 |
 
 都做了簡化，適合看趨勢，不能拿來判讀真人的數據。其他數字的出處寫在網頁每一章的最後。
 
@@ -58,7 +65,7 @@ Safari 會清掉太久沒來的網站的資料，細節寫在網頁的「你的�
 | 位置 | 內容 |
 |---|---|
 | `index.html` | 課文、版面、樣式 |
-| `js/data.js` | 部位說明、字卡、詞彙、選擇題、計算題 |
+| `js/data.js` | 部位說明、字卡、詞彙、選擇題、計算題、「影像」那章的三張切面圖（base64 的 PNG，灰階除以 25 是組織編號） |
 | `js/app.js` | 各章的互動、計算、讀書進度 |
 | `js/viewer.js` | 3D 顯示（直接寫 WebGL，沒有用函式庫） |
 | `model/` | 壓縮過的 3D 模型：`bones.json` 骨骼，`soft.json` 肌肉和心臟，`organs.json` 肺、橫膈、腎臟 |
@@ -76,7 +83,7 @@ Safari 會清掉太久沒來的網站的資料，細節寫在網頁的「你的�
   python tools/make-font.py
   ```
 
-- 改了 `css/`、`js/` 或 `model/`，把 `index.html` 裡的 `?v=20261226-1` 全部換成新的日期，瀏覽器才會抓新檔。推上去、等 GitHub Pages 部署完，再打開網站：太早打開新版本號的網址，Cloudflare 會把舊檔存成新的，要再換一次號碼。
+- 改了 `css/`、`js/` 或 `model/`，把 `index.html` 裡的 `?v=20261226-2` 全部換成新的日期，瀏覽器才會抓新檔。推上去、等 GitHub Pages 部署完，再打開網站：太早打開新版本號的網址，Cloudflare 會把舊檔存成新的，要再換一次號碼。
 - 字卡由 `js/data.js` 的字根、詞彙和部位自動組成，同一個英文只留一張。新增部位要在 `img/parts/` 放一張同名的圖；沒有圖也能用，會改成用中文問。
 - 讀書進度用章節代號、英文、部位代號和選擇題的題目文字當記號。改了這些，讀者那一筆舊紀錄就對不上，會當成新的。
 
@@ -92,5 +99,5 @@ python -m http.server 8970 --bind 127.0.0.1
 
 ## 來源與授權
 
-- **3D 模型**（`model/`、`img/`、`og.png`）：BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)。檔案取自 [Kevin-Mattheus-Moerman/BodyParts3D](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D)，那裡標示 [CC BY-SA 2.1 日本](https://creativecommons.org/licenses/by-sa/2.1/jp/)，所以這裡改過的模型和圖也用 CC BY-SA 2.1 日本分享。改動：簡化網格、合併部位、依厚度上肌腱的顏色、移除腹外斜肌前方的腱膜；手臂彎曲和人工髖關節是另外擺的示意圖。
+- **3D 模型**（`model/`、`img/`、`og.png`、`js/data.js` 的切面圖）：BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)。檔案取自 [Kevin-Mattheus-Moerman/BodyParts3D](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D)，那裡標示 [CC BY-SA 2.1 日本](https://creativecommons.org/licenses/by-sa/2.1/jp/)，所以這裡改過的模型和圖也用 CC BY-SA 2.1 日本分享。改動：簡化網格、合併部位、依厚度上肌腱的顏色、移除腹外斜肌前方的腱膜；手臂彎曲和人工髖關節是另外擺的示意圖；胸部、腦和右上腹的切面圖是把同一份模型切開，再依部位標成組織。
 - **標題字型**（`css/font.css`）：WDXL Lubrifont TC 和 Barlow Condensed，都是 SIL Open Font License 1.1，全文在 `licenses/`。

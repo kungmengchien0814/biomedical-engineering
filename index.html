@@ -11,7 +11,7 @@
 <meta property="og:title" content="人體規格書｜醫學工程互動教材">
 <meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、肌肉、呼吸、腎臟、關節受力、材料、血流，都可以自己動手調。">
 <meta property="og:url" content="https://kungmengchien.uk/biomedical-engineering/">
-<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261225-5">
+<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261226-1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,7 +22,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="人體規格書">
-<link rel="stylesheet" href="css/font.css?v=20261225-5">
+<link rel="stylesheet" href="css/font.css?v=20261226-1">
 <style>
 /* 設計規則：深青色區塊＝可以動手操作；白底＝閱讀。象牙白＝骨頭與選取狀態，珊瑚紅＝力、血、重點。 */
 :root{--t:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light dark;
@@ -541,7 +541,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 <!-- ================= 受力 ================= -->
 <style>
 .arm{position:relative;max-width:720px}.arm img{width:100%;height:auto;display:block}.arm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.arm svg text{font:400 20px/1 var(--d);fill:var(--on)}
+.arm svg text{font:400 20px/1 var(--d);fill:var(--on)}@media(max-width:899px){.arm{margin-bottom:14px}}
 .bars{display:grid;gap:11px;margin-top:8px}
 .bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;line-height:1.35}
 .bars i{grid-column:1/-1;height:16px;background:linear-gradient(90deg,var(--coral) var(--w),rgba(255,255,255,.13) 0);border-radius:2px;position:relative}
@@ -633,6 +633,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="pick" style="margin-top:14px"><label>碰哪裡<select id="bcW"></select></label><label>碰多久<select id="bcT"><option value="0">24 小時以內</option><option value="1">超過 24 小時，到 30 天</option><option value="2" selected>超過 30 天</option></select></label></div>
   <ul class="eps" id="bcL"></ul>
   <p class="hint" id="bcSay" style="margin-top:16px"></p>
+  <p class="note" style="margin-top:20px">ISO 10993-1 在 2025 年 11 月出了新版。碰哪裡簡化成四組：完整的皮膚、完整的黏膜、受傷的表面或體內組織、血液，不再把「從體外伸進去」單獨分一類。急性、亞急性、慢性毒性也併成一項全身毒性，看會用多久來評估。上面的選單照美國 FDA 的評估項目表，是舊版的分法。FDA 到 2029 年 7 月 1 日前兩版都收。</p>
 </section>
 <section class="band">
   <div class="two">
@@ -642,7 +643,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     <div><h3>看論文時會遇到</h3>
     <p>多孔鈦、晶格結構和低模數的 β 型鈦合金，都是為了把整體剛性往骨頭拉近。積層製造讓孔洞大小可以設計，骨頭還能長進去，這是目前骨科植入物很熱的方向。</p></div>
   </div>
-  <p class="ref">資料：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812334/">Bioactive Materials 2019 表 1</a>（金屬與皮質骨）、<a href="https://www.mdpi.com/2504-477X/4/4/191">J. Compos. Sci. 2020, 4, 191</a>（高分子）、<a href="https://ame.nd.edu/research-legacy/faculty-research-labs/rroeder/publications/publication-pdf/2008%20JOM%20Roeder.pdf">Roeder 等 2008</a>（海綿骨）、<a href="https://www.fda.gov/medical-devices/biocompatibility-assessment-resource-center/biocompatibility-evaluation-endpoints-device-category">美國 FDA 生物相容性評估項目</a></p>
+  <p class="ref">資料：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812334/">Bioactive Materials 2019 表 1</a>（金屬與皮質骨）、<a href="https://www.mdpi.com/2504-477X/4/4/191">J. Compos. Sci. 2020, 4, 191</a>（高分子）、<a href="https://ame.nd.edu/research-legacy/faculty-research-labs/rroeder/publications/publication-pdf/2008%20JOM%20Roeder.pdf">Roeder 等 2008</a>（海綿骨）、<a href="https://www.fda.gov/medical-devices/biocompatibility-assessment-resource-center/biocompatibility-evaluation-endpoints-device-category">美國 FDA 生物相容性評估項目</a>、<a href="https://www.fda.gov/media/194891/download">FDA 說明新版 ISO 10993-1 的簡報</a>、<a href="https://www.nsai.ie/about/news/iso-10993-1-2025-revision-published/">NSAI</a>（新版重點）</p>
   <div class="fin"><button data-done="material">這章讀完了</button><button data-qz="material">這章的題目</button><button data-gl="material">這章的英文詞彙</button></div>
 </section>
 
@@ -729,19 +730,28 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
 .fc .w{font:400 clamp(38px,10.6vw,62px)/1.1 var(--d);overflow-wrap:anywhere}
 .fc .seg{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;margin:16px 0 10px}
 .fc .seg div{border-top:3px solid var(--coral);padding-top:6px;min-width:64px;line-height:1.35}.fc .seg b{font:400 23px/1.1 var(--d);display:block}.fc .seg span{font-size:15px;color:var(--on2)}
-.fc button small{font-size:13px;margin-left:6px;opacity:.75}.fc .w{white-space:nowrap}.fc .zh:empty,.spec small:empty{display:none}
-.fc .zh{font:700 21px/1.45 var(--t);min-height:1.45em;margin-bottom:18px}.fc .zh.q{font-weight:400;font-size:17px;color:var(--on2)}
+.fc button small{font-size:13px;margin-left:6px;opacity:.75}.fc .w{overflow-wrap:normal}.fc :is(.zh,.ref,.pic):empty,.spec small:empty{display:none}
+/* 詞彙和部位字卡：字比較長，縮小一號；圖的位置先留好，翻面時下面的按鈕不會跑掉 */
+.fc:is([data-k=term],[data-k=part]) .w{font-size:clamp(31px,8.6vw,46px)}.fc:is([data-k=term],[data-k=part]) .seg{display:none}.fc[data-k=term] .zh{margin-top:12px}
+.fc .pic{width:100%;max-width:400px;aspect-ratio:600/522;margin:10px 0 12px}.fc .pic img{width:100%;height:100%;display:block;-webkit-mask:linear-gradient(#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(#0000,#000 9%,#000 91%,#0000),linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000);mask-composite:intersect}
+#fcK{gap:6px;flex-wrap:nowrap;max-width:420px}#fcK button{flex:1 1 auto;font-size:15px;padding:0 6px;white-space:nowrap}
+.fc .ref{color:var(--on2);margin:0 0 4px}.fc[data-k=part] .zh{margin-bottom:2px}.fc[data-k=part] #fcT{display:block;min-height:4.9em;margin-bottom:10px}
+.fc .zh{font:700 21px/1.45 var(--t);min-height:31px;margin-bottom:18px}.fc .zh.q{font-weight:400;font-size:17px;color:var(--on2)}
 .meter{height:8px;background:rgba(255,255,255,.18);border-radius:2px;margin:20px 0 8px;max-width:680px}.meter i{display:block;height:100%;background:var(--bone);border-radius:2px;width:var(--w,0)}
 </style>
 <section class="band field" id="words">
   <h2>醫學英文可以拆開來背</h2>
   <p>醫學單字多半由字首、字根、字尾組成，拆得開就猜得到意思。osteo 是骨，arthr 是關節，itis 是發炎，合起來 osteoarthritis 就是骨關節炎。</p>
-  <p style="margin-top:12px">每天最多 12 個新字。記得的字隔 1、2、4、7、15、30 天再考一次，忘了就從頭算。</p>
-  <div class="fc">
+  <p style="margin-top:12px">字卡有三種：拆字根、各章詞彙、看圖認部位。每天最多 12 張新的，記得的隔 1、2、4、7、15、30 天再考一次，忘了就從頭算。</p>
+  <div class="row" id="fcK" role="group" aria-label="要練哪一種字卡" style="margin-top:18px"></div>
+  <div class="fc" id="fc">
+    <p class="ref" id="fcC"></p>
     <div class="w" id="fcW" lang="en"></div>
+    <div class="pic" id="fcI"></div>
     <div class="seg" id="fcS"></div>
     <div class="zh" id="fcZ"></div>
-    <div class="row" id="fcB"><button class="go" id="fcShow">拆開看答案</button><button id="fcNo" hidden>再看一次</button><button class="go" id="fcYes" hidden>記得了</button><button class="go" id="fcMiss" hidden></button><button id="fcMore" hidden></button><button id="fcEarly" hidden>先看還沒到期的</button></div>
+    <p class="ref" id="fcT"></p>
+    <div class="row" id="fcB"><button class="go" id="fcShow">拆開看答案</button><button id="fcNo" hidden>再看一次</button><button class="go" id="fcYes" hidden>記得了</button><button class="go" id="fcRest" hidden></button><button class="go" id="fcMiss" hidden></button><button id="fcMore" hidden></button><button id="fcEarly" hidden>先看還沒到期的</button></div>
   </div>
   <div class="meter"><i id="fcM"></i></div>
   <p class="note" id="fcN"></p>
@@ -788,14 +798,14 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
     <div><h3>想讀更多，都免費</h3>
     <p><a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax《Anatomy and Physiology 2e》</a>：生理和解剖的英文課本，整本可以下載。<br><a href="https://neuronaldynamics.epfl.ch/online/index.html">Neuronal Dynamics</a>：EPFL 的神經建模課本，有方程式和習題。<br><a href="https://orthoload.com/">OrthoLoad</a>：體內量到的關節受力資料庫。</p></div>
   </div>
-  <p class="note" style="margin-top:30px">3D 模型：BodyParts3D, © The Database Center for Life Science licensed under <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">CC Attribution 4.0 International</a>。檔案取自 <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D">GitHub 鏡像</a>，鏡像標示 <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 日本</a>，所以改過的模型也用同樣條件分享。本頁簡化了網格、合併部位、依厚度上了肌腱的顏色，並移除腹外斜肌前方的腱膜，才看得到腹直肌。手臂彎曲和人工髖關節的圖是用同一份骨骼另外擺的示意圖。標題字型：WDXL Lubrifont TC 與 Barlow Condensed（SIL OFL 1.1）。</p>
+  <p class="note" style="margin-top:30px">3D 模型：BodyParts3D, © The Database Center for Life Science licensed under <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">CC Attribution 4.0 International</a>。檔案取自 <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D">GitHub 鏡像</a>，鏡像標示 <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 日本</a>，所以改過的模型也用同樣條件分享。本頁簡化了網格、合併部位、依厚度上了肌腱的顏色，並移除腹外斜肌前方的腱膜，才看得到腹直肌。手臂彎曲、人工髖關節和部位字卡的圖，也是用這份模型做的。標題字型：WDXL Lubrifont TC 與 Barlow Condensed（SIL OFL 1.1）。</p>
 </section>
 </main>
 
 <nav id="sheet" hidden aria-label="章節目錄"></nav>
 <button id="bar" hidden aria-expanded="false" aria-controls="sheet"><b id="barN"></b><span id="barS"></span><i>目錄</i></button>
-<script src="js/viewer.js?v=20261225-5"></script>
-<script src="js/data.js?v=20261225-5"></script>
-<script src="js/app.js?v=20261225-5"></script>
+<script src="js/viewer.js?v=20261226-1"></script>
+<script src="js/data.js?v=20261226-1"></script>
+<script src="js/app.js?v=20261226-1"></script>
 </body>
 </html>

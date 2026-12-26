@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>人體規格書｜醫學工程互動教材</title>
-<meta name="description" content="寫給工程背景、準備念醫工所的人：可以旋轉、點選的 3D 人體，加上心臟、神經、肌肉、呼吸、腎臟、關節受力、植入物材料、血流的互動模型，還有醫學英文字卡、選擇題和計算題。">
+<meta name="description" content="寫給工程背景、準備念醫工所的人：可以旋轉、點選的 3D 人體，加上心臟、神經、肌肉、呼吸、腎臟、關節受力、植入物材料、血流、心電圖濾波、CT 和 MRI 的互動模型，還有醫學英文字卡、選擇題和計算題。">
 <link rel="canonical" href="https://kungmengchien.uk/biomedical-engineering/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="人體規格書｜醫學工程互動教材">
-<meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、肌肉、呼吸、腎臟、關節受力、材料、血流，都可以自己動手調。">
+<meta property="og:description" content="把人體當成一台機器來讀：3D 人體、心臟、神經、肌肉、呼吸、腎臟、關節受力、材料、血流、醫學訊號和影像，都可以自己動手調。">
 <meta property="og:url" content="https://kungmengchien.uk/biomedical-engineering/">
-<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261226-1">
+<meta property="og:image" content="https://kungmengchien.uk/biomedical-engineering/og.png?v=20261226-2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,7 +22,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="人體規格書">
-<link rel="stylesheet" href="css/font.css?v=20261226-1">
+<link rel="stylesheet" href="css/font.css?v=20261226-2">
 <style>
 /* 設計規則：深青色區塊＝可以動手操作；白底＝閱讀。象牙白＝骨頭與選取狀態，珊瑚紅＝力、血、重點。 */
 :root{--t:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light dark;
@@ -127,7 +127,7 @@ h1{font-size:clamp(50px,14.6vw,104px);line-height:1}
 #sheet a{color:inherit;text-decoration:none;padding:10px 8px;display:grid;gap:3px;line-height:1.15;border-radius:4px}#sheet a[aria-current]{background:rgba(255,255,255,.1)}
 #sheet b{font:400 23px/1 var(--d)}#sheet span{font-size:14px;color:var(--on2)}#sheet a.done b::after{content:" ✓";color:var(--coral);font-family:system-ui,sans-serif;font-size:17px}
 #sheet p{grid-column:1/-1;font-size:14px;color:var(--on2);padding:6px 8px 0;margin:0}
-@media(min-width:900px){.toc{position:sticky;top:0;z-index:15}html{scroll-padding-top:78px}#bar,#sheet{display:none!important}}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:15}.toc a{padding-inline:clamp(4px,calc((100vw - 742px)/30),13px)}.toc b{position:relative;justify-self:start}.toc a.done b::after{position:absolute;left:100%;top:3px;font-size:14px}html{scroll-padding-top:78px}#bar,#sheet{display:none!important}}
 /* 各章共用 */
 .two{display:grid;gap:34px}
 @media(min-width:900px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:64px;align-items:start}}
@@ -170,7 +170,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto Sans TC","PingFang TC",sans-serif;fill:var(--on2)}svg.ch .t{font:400 18px/1 var(--d)}
 </style>
 <nav class="toc" id="toc" aria-label="章節">
-  <a href="#structure"><b>構造</b><span>解剖學</span></a><a href="#heart"><b>心臟</b><span>生理學</span></a><a href="#nerve"><b>神經</b><span>生理學</span></a><a href="#muscle"><b>肌肉</b><span>生理學</span></a><a href="#lung"><b>呼吸</b><span>生理學</span></a><a href="#kidney"><b>腎臟</b><span>生理學</span></a><a href="#feedback"><b>回授</b><span>生理學</span></a><a href="#force"><b>受力</b><span>生物力學</span></a><a href="#material"><b>材料</b><span>生醫材料</span></a><a href="#flow"><b>血流</b><span>生物流體</span></a><a href="#rules"><b>上市</b><span>醫工概論</span></a><a href="#words"><b>字根</b><span>醫學英文</span></a><a href="#quiz"><b>自測</b><span>選擇、計算</span></a>
+  <a href="#structure"><b>構造</b><span>解剖學</span></a><a href="#heart"><b>心臟</b><span>生理學</span></a><a href="#nerve"><b>神經</b><span>生理學</span></a><a href="#muscle"><b>肌肉</b><span>生理學</span></a><a href="#lung"><b>呼吸</b><span>生理學</span></a><a href="#kidney"><b>腎臟</b><span>生理學</span></a><a href="#feedback"><b>回授</b><span>生理學</span></a><a href="#force"><b>受力</b><span>生物力學</span></a><a href="#material"><b>材料</b><span>生醫材料</span></a><a href="#flow"><b>血流</b><span>生物流體</span></a><a href="#signal"><b>訊號</b><span>醫用電子</span></a><a href="#image"><b>影像</b><span>醫學影像</span></a><a href="#rules"><b>上市</b><span>醫工概論</span></a><a href="#words"><b>字根</b><span>醫學英文</span></a><a href="#quiz"><b>自測</b><span>選擇、計算</span></a>
 </nav>
 
 <main>
@@ -311,7 +311,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     <div>
       <h3>你會量到的電</h3>
       <p>強度超過門檻以後，再大的刺激也只換來差不多高的尖峰，所以神經用發射頻率表示強弱，很像脈波頻率調變。</p>
-      <p>心電圖、肌電圖、腦電圖都是在體表量許多細胞電活動加起來的結果。訊號很小：腦電圖是微伏等級，心電圖約一毫伏，所以醫用電子課會花很多時間在差動放大、共模雜訊和濾波。</p>
+      <p>心電圖、肌電圖、腦電圖都是在體表量許多細胞電活動加起來的結果。訊號很小：腦電圖是微伏等級，心電圖約一毫伏，所以醫用電子課會花很多時間在差動放大、共模雜訊和濾波。<a href="#signal">訊號</a>那章會動手做一次。</p>
       <h3 style="margin-top:34px">濃度差就是電池</h3>
       <p>膜兩邊的離子濃度不同，就像一顆電池。一價正離子在體溫下的電壓，用能斯特方程式算：<span class="eq">E = 61.5 × log₁₀(外 ÷ 內) mV</span>鉀大約 −95，鈉大約 +60。靜止電位停在 −70 附近，因為平常打開的大多是鉀通道。</p>
     </div>
@@ -677,6 +677,201 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="fin"><button data-done="flow">這章讀完了</button><button data-qz="flow">這章的題目</button><button data-gl="flow">這章的英文詞彙</button></div>
 </section>
 
+<!-- ================= 訊號 ================= -->
+<style>
+/* 手機上讓一排按鈕剛好排成一行 */
+@media(max-width:899px){.fit{flex-wrap:nowrap;gap:6px;max-width:460px}.fit button{flex:1 1 auto;padding:0 6px;font-size:15px;white-space:nowrap}}
+/* 電腦上說明文字在滑桿上面：先留三行，拖的時候滑桿才不會上下跳 */
+@media(min-width:900px){#rcSay,#sgSay{min-height:5.1em}}
+</style>
+<section class="band field" id="signal">
+  <h2>從一伏特的雜訊裡，撈出一毫伏的心跳</h2>
+  <p>貼在皮膚上的兩片電極，量到的心電圖只有 1 毫伏左右。身體同時像一根天線，收到牆壁裡 60 Hz 的市電，兩片電極可能一起被抬高 1.5 伏，是心電圖的一千五百倍。</p>
+  <p>好在這個 60 Hz 在兩片電極上幾乎一樣大，相減就消掉了。負責相減的是儀表放大器，減得多乾淨用共模拒斥比（CMRR）表示。先猜一次：順便把跟著呼吸的飄動也濾掉，心電圖會更準，還是更不準？</p>
+  <div class="row fit" id="sgPre" style="margin:24px 0 18px"><button data-v="70,0,150" aria-pressed="true">放大器差</button><button data-v="100,0,150">診斷用</button><button data-v="100,5,40">監視用</button><button data-v="100,8,20">濾過頭</button></div>
+  <div class="panel">
+    <svg class="ch" id="sgS" height="330" role="img" aria-label="螢幕上的心電圖，和心臟真正的訊號疊在一起比較"></svg>
+    <div class="lvC one">
+      <dl class="out one" id="sgOut"></dl>
+      <div class="lvK">
+      <label class="ctl"><span>共模拒斥比 CMRR<output id="sgMO"></output></span><input type="range" id="sgM" min="40" max="110" step="1" value="70"></label>
+      <label class="ctl"><span>高通：濾掉比這慢的<output id="sgHO"></output></span><input type="range" id="sgH" min="0" max="9" step="1" value="0"></label>
+      <label class="ctl"><span>低通：濾掉比這快的<output id="sgLO"></output></span><input type="range" id="sgL" min="10" max="150" step="5" value="150"></label>
+      </div>
+      <p class="hint" id="sgSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">P 波是心房去極化，又高又尖的 R 波是心室去極化，圓圓的 T 波是心室再極化。R 波結束到 T 波開始，中間那段平的叫 ST 段，心肌缺血時會偏離基線。在 R 波高的導程，高通會把 ST 段拉低；在 S 波深的導程，反而會抬高。</p>
+  <p class="note" style="margin-top:10px">波形用 ECGSYN 的方程式，調成胸前 V5 導程的樣子，再加上 1.5 V 的共模市電、0.3 mV 的呼吸飄動和一點肌肉雜訊。濾波器是二階巴特沃斯，照即時機器的做法，只能一路往前算。診斷用留 0.05 到 150 Hz，監視用留 0.67 到 40 Hz。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>肌電圖要先翻成正的，再抹平</h3>
+  <p>一塊肌肉有很多運動單位，放電疊在一起，看起來跟雜訊一樣，正負相消，平均是零。想知道肌肉什麼時候出力，要先把負的翻成正的，叫整流；再用低通濾波抹平，得到的曲線叫線性包絡線。做步態分析，每條肌肉都要走一次這個流程。</p>
+  <div class="row" id="emSel" style="margin:4px 0 16px"><button data-k="raw">貼片量到的</button><button data-k="rec">整流</button><button data-k="env" aria-pressed="true">抹平</button></div>
+  <div class="panel">
+    <svg class="ch" id="emS" height="290" role="img" aria-label="肌電圖和它的包絡線"></svg>
+    <div>
+      <dl class="out tri" id="emOut" style="margin-bottom:14px"></dl>
+      <label class="ctl"><span>低通的截止頻率<output id="emFO"></output></span><input type="range" id="emF" min="1" max="25" step="1" value="6"></label>
+      <p class="hint" id="emSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">訊號是模擬的：20 Hz 以上的隨機雜訊，乘上肌肉出力的大小。真的肌電圖跟力不成正比，貼的位置、皮下脂肪、疲勞都會改變它，所以通常拿來看「什麼時候」出力，要比大小得先做標準化。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>右腳那片電極不量訊號</h3>
+      <p>做心電圖時，右腳也會貼一片。機器把兩片電極共同的電壓反過來放大，從右腳送回身體，把 60 Hz 壓下去。這叫右腿驅動，是一個負回授，跟<a href="#feedback">身體調血壓</a>用的是同一招。</p>
+      <p>電極和皮膚之間還會有直流電壓，最多到 300 毫伏，比心電圖大三百倍。所以放大器的第一級不能開太大，不然還沒看到心跳就飽和了。</p>
+      <h3 style="margin-top:34px">取樣太慢，快的會假扮成慢的</h3>
+      <p>類比訊號要變成數字，每秒量幾次叫取樣率。比取樣率一半還快的成分，會折回來變成假的低頻，混在裡面分不出來，這叫混疊。每秒取 100 點，60 Hz 的市電就會變成 100 − 60 = 40 Hz。所以類比的低通要放在取樣之前，數位化之後再濾就來不及了。美國心臟協會建議，心電圖要留到 150 Hz，每秒至少取 500 點。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>心電圖，大小</dt><dd>1<small>mV 左右</small></dd></div>
+      <div><dt>心電圖，頻率</dt><dd>0.05–150<small>Hz</small></dd></div>
+      <div><dt>肌電圖（皮膚貼片），大小</dt><dd>幾<small>mV</small></dd></div>
+      <div><dt>肌電圖，頻率</dt><dd>20–450<small>Hz</small></dd></div>
+      <div><dt>腦電圖的 α 波，大小</dt><dd>15–45<small>µV</small></dd></div>
+      <div><dt>腦電圖，頻率</dt><dd>0.5–70<small>Hz</small></dd></div>
+      <div><dt>標準心電圖機的 CMRR</dt><dd>89<small>dB 以上</small></dd></div>
+    </dl>
+  </div>
+  <div class="two" style="margin-top:52px">
+    <div>
+      <h3>會碰到心臟的設備，漏電只准 10 微安</h3>
+      <p>電極和導管把人接進電路裡。電流從皮膚進出時，大部分繞過心臟；導線直接碰到心臟時，千分之一的電流就能引發心室顫動。</p>
+      <p>所以 IEC 60601-1 看設備碰到哪裡來分型。B 型不跟病人導通，BF 型會導通但不碰心臟，CF 型可以直接接心臟，漏電流的上限也最嚴，只有前兩種的十分之一。你做的貼片或導管要接電，第一件事就是決定它是哪一型。</p>
+    </div>
+    <div class="wb amp">
+      <div><span>CF 型，正常時的漏電上限</span><b>10 µA</b><i style="--a:0%;--b:16.7%"></i></div>
+      <div><span>B、BF 型，正常時的漏電上限</span><b>100 µA</b><i style="--a:0%;--b:33.3%"></i></div>
+      <div><span>直接碰到心臟：心室顫動</span><b>50–100 µA</b><i style="--a:28.3%;--b:33.3%;--c:var(--red)"></i></div>
+      <div><span>碰到皮膚：開始有感覺</span><b>1 mA</b><i style="--a:49.4%;--b:50.6%;--c:var(--ink2)"></i></div>
+      <div><span>碰到皮膚：肌肉抽住，放不開手</span><b>10–20 mA</b><i style="--a:66.7%;--b:71.7%;--c:var(--ink2)"></i></div>
+      <div><span>碰到皮膚：心室顫動</span><b>50–100 mA</b><i style="--a:78.3%;--b:83.3%;--c:var(--red)"></i></div>
+      <p class="ref">橫軸從 1 µA 到 1 A，每往右六分之一就是十倍。</p>
+    </div>
+  </div>
+  <p class="ref">資料：<a href="https://www.analog.com/jp/resources/analog-dialogue/articles/ic-choices-for-ecg-systems.html">ADI</a>（共模電壓、電極直流電壓、CMRR、監視頻寬）、<a href="https://ti.com/lit/pdf/sbaa160">TI SBAA160</a>（右腿驅動）、<a href="https://doi.org/10.1016/j.hrthm.2007.01.027">AHA/ACC/HRS 2007</a>（濾波和取樣的建議）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8665024/table/T1">PMC8665024 表 1</a>（ST 段標準）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3388307/">Buendía-Fuentes 等 2012</a>（高通和 ST 段）、<a href="https://physionet.org/content/ecgsyn/1.0.0/">ECGSYN</a>、<a href="https://openstax.org/books/anatomy-and-physiology/pages/19-2-cardiac-muscle-and-electrical-activity">OpenStax 19.2</a>（各波的意思）、<a href="https://www.bu.edu/nmrc/files/2010/06/103.pdf">De Luca 等 2010</a>（肌電圖頻寬）、<a href="https://doi.org/10.1038/s41598-023-33319-4">Sci. Rep. 2023</a>（肌電圖大小）、StatPearls <a href="https://www.statpearls.com/point-of-care/20901">腦電圖波形</a>、<a href="https://www.ncbi.nlm.nih.gov/books/NBK532986">α 波</a>、<a href="https://www.openanesthesia.org/keywords/electrical-safety-in-the-operating-room/">OpenAnesthesia</a>（電流對人的影響）、<a href="https://psu.deltaww.com/en/industry-know-how/leakage-current-considerations-for-medical-power-supplies">台達</a>（IEC 60601-1 漏電上限）、<a href="https://medical.meanwell.com/newsInfo.aspx?c=5&amp;i=623">明緯</a>（B、BF、CF 型）</p>
+  <div class="fin"><button data-done="signal">這章讀完了</button><button data-qz="signal">這章的題目</button><button data-gl="signal">這章的英文詞彙</button></div>
+</section>
+
+<!-- ================= 影像 ================= -->
+<style>
+/* 掃描畫面：黑底，像看片箱。手機上圖和數字並排，滑桿放下面，三個同時看得到 */
+.scan{position:relative;background:#000;border-radius:4px;overflow:hidden;color:#fff}.scan canvas{display:block;width:100%;height:auto;opacity:0;transition:opacity .3s}.scan.on canvas{opacity:1}
+.scan:not(.on)::after{content:"正在照…";position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:#9fb5b9}
+.scan span{position:absolute;font-size:14px;line-height:1.2;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+.ctR{display:flex;flex-wrap:wrap;gap:8px 34px;margin:24px 0 16px}.ctR .row{margin:0}
+.sino{margin-top:8px}.sino canvas{height:46px}.scan+.sino+.note{margin:7px 0 0;line-height:1.5}
+#usC{aspect-ratio:5/7}#usL{position:absolute;inset-inline:0;border-top:1.5px dashed var(--coral);padding:3px 8px;font-size:14px;line-height:1.2;color:var(--coral);text-shadow:0 0 3px #000,0 1px 2px #000}#usL[hidden]{display:none}
+.scan .cm{right:0;padding:0 11px 1px 0;transform:translateY(-100%);color:var(--bone)}.scan .cm::after{content:"";position:absolute;right:0;bottom:0;width:8px;border-top:1.5px solid}
+.duo{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}.duo .ctls{grid-column:1/-1}.duo .out{grid-template-columns:minmax(0,1fr);gap:14px}
+.how div{grid-template-columns:5.6em minmax(0,1fr)}
+.tis{display:grid;gap:15px}.tis div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 8px;line-height:1.2}.tis span{font-size:15px;color:var(--on)}.tis b{font:400 25px/1 var(--d)}.tis i{grid-column:1/-1;height:8px;border-radius:2px;background:linear-gradient(90deg,var(--c) var(--b),rgba(255,255,255,.18) 0)}
+@media(max-width:899px){.duo .out dt{font-size:14px}.duo .out dd{font-size:30px}.duo .out dd small{font-size:13px}}
+@media(min-width:900px){.sino canvas{height:76px}.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:24px 56px}.duo .scan{grid-row:1/3;width:100%;max-width:430px}.duo .ctls{grid-column:2}.duo .out,.tis{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+</style>
+<section class="band field" id="image">
+  <h2>CT 拍的是影子，切面是算出來的</h2>
+  <p>X 光穿過身體會被吸掉一部分，骨頭吸得多，肺吸得少，照出來就是一張影子，前前後後的東西全疊在一起。CT 繞著人轉，從很多角度各拍一張影子，再倒推回去，算出每一點吸掉多少。</p>
+  <p>下面這張是把做 3D 人體的同一份模型，在心臟的高度橫切一刀，再讓你的瀏覽器當場算一次 CT。先猜一次：只從 9 個角度照，看得出心臟嗎？</p>
+  <div class="ctR"><div class="row" id="ctWay" role="group" aria-label="怎麼把影子算回切面"><button data-k="bp">直接抹回去</button><button data-k="fbp" aria-pressed="true">先濾波再抹</button></div><div class="row" id="ctWin" role="group" aria-label="看片的窗"><button data-k="soft" aria-pressed="true">軟組織窗</button><button data-k="lung">肺窗</button><button data-k="bone">骨窗</button></div></div>
+  <div class="panel">
+    <div>
+      <div class="scan"><canvas id="ctC" width="192" height="150" role="img" aria-label="算出來的胸部橫切面：兩邊是肺，中間是心臟，下面是脊椎"></canvas><span style="left:9px;top:47%">右</span><span style="right:9px;top:47%">左</span></div>
+      <div class="scan sino"><canvas id="ctP" width="272" height="180" role="img" aria-label="各個角度拍到的影子"></canvas></div>
+      <p class="note">上面這條，每一列是一個角度拍到的影子。</p>
+    </div>
+    <div class="lvC one">
+      <dl class="out tri" id="ctOut"></dl>
+      <div class="lvK">
+      <label class="ctl"><span>照幾個角度<output id="ctAO"></output></span><input type="range" id="ctA" min="0" max="16" step="1" value="16"></label>
+      <label class="ctl"><span>總劑量<output id="ctDO"></output></span><input type="range" id="ctD" min="5" max="100" step="5" value="100"></label>
+      </div>
+      <p class="hint" id="ctSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">畫面照醫院的習慣，從腳往頭看，所以病人的右邊在你的左手邊。計算用平行射束，每格 1.75 mm，最多 180 個角度；真的 CT 用扇形射束，切成 512 × 512 格，轉一圈拍一千到兩千張。100% 的劑量取美國放射學會列的胸部 CT 6.1 mSv，背景輻射取台灣每人每年 2.37 mSv。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>MRI 的黑白是人選出來的</h3>
+  <p>MRI 不用 X 光。強磁場讓氫原子核排好隊，打一下無線電波把它們推倒，再聽它們恢復時發出的訊號。站回去的快慢叫 T1，步調散掉的快慢叫 T2，每種組織都不一樣。</p>
+  <p>操作的人調的是兩個時間：TR 是隔多久再打一次，TE 是打完多久才聽。同一顆腦，換一組時間，黑白可以整個反過來。</p>
+  <div class="row fit" id="mrPre" style="margin:4px 0 16px"><button data-v="4,15" aria-pressed="true">T1 加權</button><button data-v="13,100">T2 加權</button><button data-v="13,15">質子密度</button></div>
+  <div class="panel duo">
+    <div class="scan"><canvas id="mrC" width="320" height="384" role="img" aria-label="腦的橫切面，亮度隨 TR 和 TE 改變"></canvas></div>
+    <div class="tis" id="mrBar"></div>
+    <div class="ctls">
+      <svg class="ch" id="mrS" height="150" role="img" aria-label="三種組織的訊號，先隨 TR 長回來，再隨 TE 散掉"></svg>
+      <label class="ctl" style="margin-top:12px"><span>TR，隔多久再打一次<output id="mrRO"></output></span><input type="range" id="mrR" min="0" max="15" step="1" value="4"></label>
+      <label class="ctl"><span>TE，打完多久才聽<output id="mrEO"></output></span><input type="range" id="mrE" min="5" max="200" step="5" value="15"></label>
+      <p class="hint" id="mrSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">自旋回波的簡化公式：<span class="nb">訊號 = 質子密度 ×</span> <span class="nb">(1 − e<sup>−TR/T1</sup>) ×</span> <span class="nb">e<sup>−TE/T2</sup>。</span>T1、T2 用 BrainWeb 的組織參數，磁場換了，T1 也會跟著變。</p>
+</section>
+<section class="band field" style="padding-top:0">
+  <h3>超音波看得細，就看不深</h3>
+  <p>探頭送出幾百萬赫茲的聲音，碰到兩種組織的交界會彈回來一點。從送出到聽到的時間，乘上聲速 1540 m/s 再除以二，就是深度。頻率越高，波長越短，看得越細，可是被組織吃掉得也越快。</p>
+  <p>下面是探頭放在右邊兩根肋骨中間，往身體裡看 14 公分的畫面。把頻率往右拉，看腎臟什麼時候不見。</p>
+  <div class="panel duo" style="margin-top:18px">
+    <div class="scan"><canvas id="usC" width="200" height="560" role="img" aria-label="右上腹的超音波畫面：上面是肝臟，左下是右腎"></canvas><span style="left:42%;top:40%">肝臟</span><span style="left:28%;top:84%">右腎</span><span style="right:5%;top:76%">腸子裡的氣<br>把聲音擋住</span><span class="cm" style="top:35.7%">5</span><span class="cm" style="top:71.4%">10 公分</span><div id="usL" hidden>再深就聽不清楚</div></div>
+    <dl class="out" id="usOut"></dl>
+    <div class="ctls">
+      <label class="ctl"><span>探頭的頻率<output id="usFO"></output></span><input type="range" id="usF" min="4" max="24" step="1" value="7"></label>
+      <p class="hint" id="usSay"></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">組織每公分、每 MHz 大約吃掉 0.5 dB，來回各算一次，總共少 60 dB 就當作聽不清楚，所以深度大約是 60 ÷ 頻率。畫面裡的顆粒是很多小回音互相干涉出來的，叫斑點雜訊，顆粒的大小跟著波長走。</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div>
+      <h3>HU 值把水訂成零</h3>
+      <p>影子量到的，是一路上吸收係數的總和；倒推回去，才知道每一格的吸收係數 µ。再跟水比，換算成 HU 值：<span class="eq">HU = 1000 × (µ − µ水) ÷ µ水</span>從空氣到骨頭差了兩千，眼睛分不出那麼多灰階，所以看片要選窗，只把關心的那一段攤開成黑到白。</p>
+      <p>把影子直接抹回去，每個點都會散成一圈光暈。先讓影子通過一個斜坡濾波器，慢的變化壓低、快的變化加強，光暈就會互相抵消，叫濾波反投影。跟<a href="#signal">訊號</a>那章的高通是同一類東西，缺點是雜訊也一起被放大。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>空氣</dt><dd>−1000<small>HU</small></dd></div>
+      <div><dt>脂肪</dt><dd>−120 到 −90<small>HU</small></dd></div>
+      <div><dt>水</dt><dd>0<small>HU</small></dd></div>
+      <div><dt>腦的灰質</dt><dd>40<small>HU</small></dd></div>
+      <div><dt>骨頭</dt><dd>最高到 1000<small>HU</small></dd></div>
+      <div><dt>鋼、銀這類金屬</dt><dd>&gt; 3000<small>HU</small></dd></div>
+    </dl>
+  </div>
+  <div class="two" style="margin-top:52px">
+    <div>
+      <h3>先想要看什麼，再選機器</h3>
+      <dl class="dir how" style="margin-top:16px">
+        <div><dt><b>X 光</b><span>radiography</span></dt><dd>骨折、肺炎、植入物的位置。快、便宜、劑量小，但是前後疊在一起。</dd></div>
+        <div><dt><b>電腦斷層</b><span>CT</span></dt><dd>出血、血栓、腫瘤、複雜的骨折。看得到切面，劑量是胸部 X 光的幾十倍。</dd></div>
+        <div><dt><b>磁振造影</b><span>MRI</span></dt><dd>腦、脊髓、韌帶、肌腱。軟組織看得最清楚，沒有游離輻射；比較貴、很吵、怕金屬。</dd></div>
+        <div><dt><b>超音波</b><span>ultrasound</span></dt><dd>胎兒、心臟、血管、膽囊。可以推到床邊即時看，遇到骨頭和氣體就擋住。</dd></div>
+        <div><dt><b>正子造影</b><span>PET</span></dt><dd>找哪裡特別會吃糖，常用來找腫瘤。看的是代謝，位置要靠一起拍的 CT。</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3>照一次的輻射劑量</h3>
+      <dl class="spec" style="margin-top:16px">
+        <div><dt>胸部 X 光</dt><dd>0.1<small>mSv</small></dd></div>
+        <div><dt>胸部 CT</dt><dd>6.1<small>mSv</small></dd></div>
+        <div><dt>腹部和骨盆 CT</dt><dd>7.7<small>mSv</small></dd></div>
+        <div><dt>PET/CT</dt><dd>22.7<small>mSv</small></dd></div>
+        <div><dt>MRI、超音波</dt><dd>0<small>mSv</small></dd></div>
+        <div><dt>台灣一年的天然背景輻射</dt><dd>2.37<small>mSv</small></dd></div>
+      </dl>
+    </div>
+  </div>
+  <h3 style="margin-top:52px">你設計的植入物，也會被推進去照</h3>
+  <p>金屬幾乎把 X 光全擋掉，影子上被它遮住的地方沒有資訊，倒推回去就是一條條放射狀的假影，剛好蓋住醫師最想看的骨頭和植入物交界。鈦合金的假影比鈷鉻和不鏽鋼輕。</p>
+  <p>進 MRI 要先測三件事：會不會被磁鐵吸走、會不會被扭轉、會不會發熱。測完標成 MR Safe、MR Conditional 或 MR Unsafe，寫進產品說明書。CT 影像也是你的起點：一層一層圈出骨頭，疊成立體模型，才能做<a href="#force">有限元素分析</a>和客製化植入物。</p>
+  <p class="ref">資料：<a href="https://pressbooks.pub/undergradimaging/chapter/computed-tomography-ct/">Undergraduate Imaging</a> 和 <a href="https://www.ncbi.nlm.nih.gov/books/NBK547721/">StatPearls</a>（HU 值、窗）、<a href="https://www5.cs.fau.de/fileadmin/persons/MaierAndreas/maier/Hornegger16-CRB.pdf">Hornegger 等</a>（濾波反投影）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9843783">PMC9843783</a>（CT 的格數和張數）、<a href="https://ACR.org/-/media/ACR/Files/Radiology-Safety/Radiation-Safety/Dose-Reference-Card.pdf">ACR 劑量卡</a>和 <a href="https://hps.org/documents/Medical_Exposures_Fact_sheet.pdf">HPS</a>（劑量）、<a href="https://www.nusc.gov.tw/share/file/rmc/08TJ3IFUknoBGZDVZdyxfw__.pdf">核安會</a>（背景輻射）、<a href="https://www.ncbi.nlm.nih.gov/books/NBK564320/">StatPearls</a>（MRI 原理）、<a href="https://brainweb.bic.mni.mcgill.ca/tissue_mr_parameters.txt">BrainWeb</a>（T1、T2）、<a href="https://studmed.uio.no/elaring/fag/ultralyd/en/teknologi/demping.html">奧斯陸大學</a>和 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10979256/">PMC10979256</a>（超音波的衰減和深度）、NIBIB <a href="https://www.nibib.nih.gov/science-education/science-topics/x-rays">X 光</a>、<a href="https://nibib.nih.gov/science-education/science-topics/computed-tomography-ct">CT</a>、<a href="https://nibib.nih.gov/science-education/science-topics/magnetic-resonance-imaging-mri">MRI</a>、<a href="https://www.msdmanuals.com/professional/special-subjects/principles-of-radiologic-imaging/positron-emission-tomography-pet">MSD 手冊</a>（PET）、<a href="https://pubmed.ncbi.nlm.nih.gov/7850737/">PubMed 7850737</a> 和 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5915501/">PMC5915501</a>（金屬假影）、<a href="https://fda.gov/media/74201/download">FDA 指引</a>（植入物的 MRI 安全標示）</p>
+  <div class="fin"><button data-done="image">這章讀完了</button><button data-qz="image">這章的題目</button><button data-gl="image">這章的英文詞彙</button></div>
+</section>
+
 <!-- ================= 上市 ================= -->
 <style>
 .steps{list-style:none;margin:22px 0 0;padding:0;counter-reset:s;display:grid}
@@ -793,19 +988,19 @@ details{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)
 <section class="band field" id="sources">
   <div class="two">
     <div><h3>這份規格書怎麼來的</h3>
-    <p>單元對著成大醫工碩士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/453712520.pdf">甲乙組必修</a>排：醫學工程概論、生理學、解剖學。受力、材料、血流三章參考系上博士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/528117218.pdf">資格考甲組科目</a>挑的。這是自學用的整理，不是系上的官方教材。</p>
+    <p>單元對著成大醫工碩士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/453712520.pdf">甲乙組必修</a>排：醫學工程概論、生理學、解剖學。受力、材料、血流三章參考系上博士班<a href="https://bme.ncku.edu.tw/var/file/101/1101/img/528117218.pdf">資格考甲組科目</a>挑的。訊號、影像偏乙組的專業，不過甲組做步態實驗、從 CT 建骨頭模型，一樣用得到。這是自學用的整理，不是系上的官方教材。</p>
     <p>數字的出處寫在每章最後。模型都做了簡化，適用範圍寫在圖的下面。內容供學習，不能當醫療建議。</p></div>
     <div><h3>想讀更多，都免費</h3>
     <p><a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax《Anatomy and Physiology 2e》</a>：生理和解剖的英文課本，整本可以下載。<br><a href="https://neuronaldynamics.epfl.ch/online/index.html">Neuronal Dynamics</a>：EPFL 的神經建模課本，有方程式和習題。<br><a href="https://orthoload.com/">OrthoLoad</a>：體內量到的關節受力資料庫。</p></div>
   </div>
-  <p class="note" style="margin-top:30px">3D 模型：BodyParts3D, © The Database Center for Life Science licensed under <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">CC Attribution 4.0 International</a>。檔案取自 <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D">GitHub 鏡像</a>，鏡像標示 <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 日本</a>，所以改過的模型也用同樣條件分享。本頁簡化了網格、合併部位、依厚度上了肌腱的顏色，並移除腹外斜肌前方的腱膜，才看得到腹直肌。手臂彎曲、人工髖關節和部位字卡的圖，也是用這份模型做的。標題字型：WDXL Lubrifont TC 與 Barlow Condensed（SIL OFL 1.1）。</p>
+  <p class="note" style="margin-top:30px">3D 模型：BodyParts3D, © The Database Center for Life Science licensed under <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">CC Attribution 4.0 International</a>。檔案取自 <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D">GitHub 鏡像</a>，鏡像標示 <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 日本</a>，所以改過的模型也用同樣條件分享。本頁簡化了網格、合併部位、依厚度上了肌腱的顏色，並移除腹外斜肌前方的腱膜，才看得到腹直肌。手臂彎曲、人工髖關節、部位字卡的圖和影像那章的三張切面，也是用這份模型做的。標題字型：WDXL Lubrifont TC 與 Barlow Condensed（SIL OFL 1.1）。</p>
 </section>
 </main>
 
 <nav id="sheet" hidden aria-label="章節目錄"></nav>
 <button id="bar" hidden aria-expanded="false" aria-controls="sheet"><b id="barN"></b><span id="barS"></span><i>目錄</i></button>
-<script src="js/viewer.js?v=20261226-1"></script>
-<script src="js/data.js?v=20261226-1"></script>
-<script src="js/app.js?v=20261226-1"></script>
+<script src="js/viewer.js?v=20261226-2"></script>
+<script src="js/data.js?v=20261226-2"></script>
+<script src="js/app.js?v=20261226-2"></script>
 </body>
 </html>

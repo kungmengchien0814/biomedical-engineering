@@ -75,7 +75,7 @@ h1{font-size:clamp(50px,14.6vw,104px);line-height:1}
 .card .en{color:var(--on2);margin:3px 0 8px;line-height:1.4}
 .card p{line-height:1.65;margin:0 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row+.row{margin-top:8px}
-.row select{min-height:44px;flex:1 1 104px;max-width:230px;border:1.5px solid rgba(255,255,255,.45);border-radius:4px;background:var(--deep);color:var(--on);padding:0 10px;font-size:16px}
+.row select{min-height:44px;flex:1 1 104px;max-width:230px;-webkit-appearance:none;appearance:none;border:1.5px solid rgba(255,255,255,.45);border-radius:4px;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f7f4ec' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;color:var(--on);padding:0 32px 0 10px;font-size:16px;text-overflow:ellipsis}
 .card .row{margin:2px 0 0}
 .tiny{font-size:14px;line-height:1.6;color:var(--on2);margin:14px 0 0}
 @media(min-width:900px){
@@ -134,7 +134,7 @@ h1{font-size:clamp(50px,14.6vw,104px);line-height:1}
 @media(min-width:900px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:64px;align-items:start}}
 .spec{margin:0;border-top:2.5px solid var(--ink)}
 .spec div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding:9px 0 7px}
-.spec dt{line-height:1.45}.spec dd{margin:0;font:400 27px/1 var(--d);white-space:nowrap;text-align:right}.spec small{font:15px/1 "Noto Sans TC","PingFang TC",sans-serif;color:var(--ink2);margin-left:4px}
+.spec dt{line-height:1.45}.spec dd{flex:none;margin:0;font:400 27px/1 var(--d);white-space:nowrap;text-align:right}.spec small{font:15px/1 "Noto Sans TC","PingFang TC",sans-serif;color:var(--ink2);margin-left:4px}
 .end{padding-block:26px 34px}.end .ref{margin-top:0}
 .gl .row{margin-bottom:12px}
 .gl button{border-color:var(--line);min-height:44px;font-size:15px;padding:0 12px}.gl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -305,7 +305,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="hhSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:22px">霍奇金－赫胥黎模型（1952），參數來自烏賊的巨大軸突，靜止電位約 −65 mV。人類神經元的課本常用值是 −70 mV。</p>
+  <p class="note" style="margin-top:22px">霍奇金－赫胥黎模型（1952），參數來自烏賊的巨大軸突，靜止電位約 −65 mV。人類神經元的課本常用值是 −70 mV。</p>
 </section>
 <section class="band">
   <div class="two">
@@ -331,8 +331,8 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 <!-- ================= 肌肉 ================= -->
 <section class="band field" id="muscle">
   <h2>肌肉也有扭力轉速曲線</h2>
-  <p>肌肉最小的工作單位叫肌節，長度大約 2 微米。粗細兩種肌絲互相滑動，肌絲本身不變短，重疊變多，肌節就縮短。一條肌纖維由很多肌節頭尾相接。</p>
-  <p>神經的動作電位傳進肌纖維，鈣離子就放出來，讓細肌絲露出接點。粗肌絲上的橫橋抓上去拉一把，大約拉 10 奈米。要放手得接上一個新的 ATP，然後再抓下一個。</p>
+  <p>肌肉最小的工作單位叫肌節，長度大約 2 微米。粗細兩種肌絲互相滑動，肌絲本身不變短，重疊變多，肌節就縮短。一條肌纖維由很多肌節頭尾相接。</p>
+  <p>神經的動作電位傳進肌纖維，鈣離子就放出來，讓細肌絲露出接點。粗肌絲上的橫橋抓上去拉一把，大約拉 10 奈米。要放手得接上一個新的 ATP，然後再抓下一個。</p>
   <p>拉滑桿，找出最有力的長度。</p>
   <div class="panel" style="margin-top:22px">
     <svg class="ch" id="flS" height="340" role="img" aria-label="上面是肌節裡粗細肌絲重疊的樣子，下面是出力對長度的曲線"></svg>
@@ -342,7 +342,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="flSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">曲線照青蛙單一肌纖維的實驗畫（Gordon、Huxley、Julian，1966）。人的細肌絲比較長，理論上最有力的長度在 2.64 到 2.81 微米。</p>
+  <p class="note" style="margin-top:20px">曲線照青蛙單一肌纖維的實驗畫（Gordon、Huxley、Julian，1966）。人的細肌絲比較長，理論上最有力的長度在 2.64 到 2.81 微米。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>拉得越快，力氣越小</h3>
@@ -406,7 +406,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 </section>
 <section class="band field" style="padding-top:0">
   <h3>血氧低於 90% 就要緊張</h3>
-  <p>血裡的氧幾乎都搭在血紅素上，直接溶在血漿裡的只有 1.5% 左右。血紅素抓氧的曲線不是直的：氧分壓高的時候很平，掉到 60 mmHg 以下就直直往下滑。</p>
+  <p>血裡的氧幾乎都搭在血紅素上，直接溶在血漿裡的只有 1.5% 左右。血紅素抓氧的曲線不是直的：氧分壓高的時候很平，掉到 60 mmHg 以下就直直往下滑。</p>
   <div class="panel" style="margin-top:18px">
     <svg class="ch" id="odS" height="290" role="img" aria-label="血氧飽和度對氧分壓的曲線"></svg>
     <div>
@@ -415,14 +415,14 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="odSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">曲線用 Severinghaus 1979 年的公式，條件是 37 °C、pH 7.4。肌肉一熱、一酸，曲線會往右移，同樣的氧分壓下血紅素放掉更多氧，叫波耳效應。</p>
+  <p class="note" style="margin-top:20px">曲線用 Severinghaus 1979 年的公式，條件是 37 °C、pH 7.4。肌肉一熱、一酸，曲線會往右移，同樣的氧分壓下血紅素放掉更多氧，叫波耳效應。</p>
 </section>
 <section class="band">
   <div class="two">
     <div>
       <h3>不是每一口氣都用得到</h3>
-      <p>吸進來的 500 mL 裡，大約有 150 mL 停在氣管和支氣管，沒碰到肺泡就被吐出去，這段叫死腔。真正有用的是肺泡通氣量：<span class="eq">(潮氣量 − 死腔) × 每分鐘次數</span></p>
-      <p>同樣每分鐘 6 公升，淺而快的呼吸浪費在死腔的比較多，慢而深的比較划算。</p>
+      <p>吸進來的 500 mL 裡，大約有 150 mL 停在氣管和支氣管，沒碰到肺泡就被吐出去，這段叫死腔。真正有用的是肺泡通氣量：<span class="eq">(潮氣量 − 死腔) × 每分鐘次數</span></p>
+      <p>同樣每分鐘 6 公升，淺而快的呼吸浪費在死腔的比較多，慢而深的比較划算。</p>
       <h3 style="margin-top:34px">呼吸也在調酸鹼</h3>
       <p>二氧化碳大約七成變成碳酸氫根溶在血裡，兩成接在血紅素上，剩下的直接溶解。多呼出二氧化碳，血液就變得比較鹼；憋氣則相反。所以換氣量是身體調酸鹼的一個旋鈕，反應只要幾分鐘。</p>
     </div>
@@ -449,8 +449,8 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="two mid">
     <div>
       <h2>腎臟先全部濾掉，再把要的撿回來</h2>
-      <p>血液先流過一團微血管，叫腎絲球。水和小分子被壓過濾網，血球和大部分蛋白質留在血裡。一天濾出 180 公升，是全身血量的三十幾倍。後面的小管再撿回 99%，只剩一到兩公升變成尿。</p>
-      <p>推動過濾的力其實很小：血壓往外推，囊裡的水壓和血漿蛋白的滲透壓往回拉，相減只剩 10 mmHg。先猜一次：血壓那一項只少 5，過濾量會少多少？</p>
+      <p>血液先流過一團微血管，叫腎絲球。水和小分子被壓過濾網，血球和大部分蛋白質留在血裡。一天濾出 180 公升，是全身血量的三十幾倍。後面的小管再撿回 99%，只剩一到兩公升變成尿。</p>
+      <p>推動過濾的力其實很小：血壓往外推，囊裡的水壓和血漿蛋白的滲透壓往回拉，相減只剩 10 mmHg。先猜一次：血壓那一項只少 5，過濾量會少多少？</p>
     </div>
     <img src="img/kidney.webp" width="460" height="955" loading="lazy" alt="兩顆腎臟、腎上腺、腎動靜脈、輸尿管和膀胱的模型" class="fig tall">
   </div>
@@ -464,7 +464,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="gfSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">過濾率 = 過濾係數 × 淨過濾壓。係數取 12.5，讓 10 mmHg 剛好對到課本的 125 mL/min。真正的腎臟會自己調小動脈的口徑，血壓變動時過濾率不會差這麼多。</p>
+  <p class="note" style="margin-top:20px">過濾率 = 過濾係數 × 淨過濾壓。係數取 12.5，讓 10 mmHg 剛好對到課本的 125 mL/min。真正的腎臟會自己調小動脈的口徑，血壓變動時過濾率不會差這麼多。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>洗腎機是一台逆流熱交換器</h3>
@@ -482,14 +482,14 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="hdSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">透析器的質傳係數 K₀A 取 800 mL/min，病人體重 70 公斤，體內水分取 55%。沒算洗腎時新產生的尿素和脫掉的水，所以真實的下降比例會低一點：Kt/V 1.2 在臨床上大約對到 65%。</p>
+  <p class="note" style="margin-top:20px">透析器的質傳係數 K₀A 取 800 mL/min，病人體重 70 公斤，體內水分取 55%。沒算洗腎時新產生的尿素和脫掉的水，所以真實的下降比例會低一點：Kt/V 1.2 在臨床上大約對到 65%。</p>
 </section>
 <section class="band">
   <div class="two">
     <div>
       <h3>180 公升怎麼剩下一到兩公升</h3>
       <div class="wb" id="wb"></div>
-      <p style="margin-top:20px">亨利氏環是兩段反方向流的管子靠在一起，靠主動搬鹽把腎臟深處弄得很鹹，濃度從 300 升到 1200 mOsm/kg。集尿管從這裡穿過，抗利尿激素（ADH）打開水通道，水就被鹽吸回去，尿變少、變濃。</p>
+      <p style="margin-top:20px">亨利氏環是兩段反方向流的管子靠在一起，靠主動搬鹽把腎臟深處弄得很鹹，濃度從 300 升到 1200 mOsm/kg。集尿管從這裡穿過，抗利尿激素（ADH）打開水通道，水就被鹽吸回去，尿變少、變濃。</p>
     </div>
     <div>
       <h3>怎麼量腎功能</h3>
@@ -532,7 +532,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="row" id="lpSel"><button data-l="bp" aria-pressed="true">血壓</button><button data-l="bg">血糖</button><button data-l="bt">體溫</button></div>
   <div class="loop" id="loop"></div>
   <p class="hint" id="lpSay" style="margin-top:22px"></p>
-  <p class="note" id="lpNote" style="margin-top:18px">平均動脈壓怎麼來：<span class="nb">舒張壓 + (收縮壓 − 舒張壓) ÷ 3</span>，120／80 就是 93 mmHg。舒張期比收縮期長，所以靠近舒張壓。</p>
+  <p class="note" id="lpNote" style="margin-top:18px">平均動脈壓怎麼來：<span class="nb">舒張壓 + (收縮壓 − 舒張壓) ÷ 3</span>，120／80 就是 93 mmHg。舒張期比收縮期長，所以靠近舒張壓。</p>
 </section>
 <section class="band end">
   <p class="ref">資料：OpenStax <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis">1.5 恆定</a>、<a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance">20.2 血壓</a>（平均動脈壓）</p>
@@ -562,7 +562,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="armSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">靜力平衡：<span class="nb">肌力 × 肌腱力臂 =</span> <span class="nb">前臂重 × 16 cm +</span> <span class="nb">重物 × 重物力臂。</span>前臂質量取 2.5 kg，上臂垂直、前臂水平。預設值就是 OpenStax 例題 9.4，可以自己算一遍對答案。箭頭長度按比例畫。</p>
+  <p class="note" style="margin-top:20px">靜力平衡：<span class="nb">肌力 × 肌腱力臂 =</span> <span class="nb">前臂重 × 16 cm +</span> <span class="nb">重物 × 重物力臂。</span>前臂質量取 2.5 kg，上臂垂直、前臂水平。預設值就是 OpenStax 例題 9.4，可以自己算一遍對答案。箭頭長度按比例畫。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>走路時，髖關節承受約 2.4 倍體重</h3>
@@ -600,7 +600,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 .mods i::after{content:"";position:absolute;top:0;bottom:0;left:var(--l0);width:var(--l1);background:light-dark(rgba(184,31,42,.2),rgba(255,141,132,.26));border-inline:1.5px solid var(--red)}
 .axis{position:relative;height:22px;font-size:14px;color:var(--ink2);line-height:1.3}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
 .eps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}.eps li{border:1.5px dashed rgba(255,255,255,.3);border-radius:4px;padding:5px 11px;line-height:1.45;color:var(--on2)}.eps li.on{background:var(--bone);border:1.5px solid var(--bone);color:var(--dark)}
-.pick{display:grid;gap:10px}.pick select{width:100%;min-height:48px;border:1.5px solid rgba(255,255,255,.45);border-radius:4px;background:var(--deep);color:var(--on);padding:0 10px;font-size:16px}
+.pick{display:grid;gap:10px}.pick select{width:100%;min-height:48px;-webkit-appearance:none;appearance:none;border:1.5px solid rgba(255,255,255,.45);border-radius:4px;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f7f4ec' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;color:var(--on);padding:0 32px 0 10px;font-size:16px;text-overflow:ellipsis}
 .pick label{display:grid;gap:4px}
 @media(min-width:760px){.pick{grid-template-columns:1.4fr 1fr;max-width:760px}}
 </style>
@@ -608,7 +608,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="two">
     <div>
       <h2>植入物太硬，骨頭會變弱</h2>
-      <p>骨頭會照著受到的應力重塑：常受力的地方長厚，沒受力的地方流失。這叫沃爾夫定律（Wolff’s law），躺床和太空任務都會讓骨量下降。</p>
+      <p>骨頭會照著受到的應力重塑：常受力的地方長厚，沒受力的地方流失。這叫沃爾夫定律（Wolff's law），躺床和太空任務都會讓骨量下降。</p>
       <p>金屬柄比骨頭硬好幾倍，兩者並排受壓時，大部分的力走金屬，旁邊的骨頭閒著就慢慢變薄，植入物因此鬆動。這個現象叫應力遮蔽（stress shielding）。</p>
       <p>圖裡比的是彈性模數，也就是材料的剛性。紅色直帶是皮質骨的範圍，越靠近它的材料，跟骨頭分工越平均。</p>
     </div>
@@ -626,7 +626,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="shSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">把骨頭和柄當成兩根並聯的彈簧，只算軸向壓縮，假設完全黏合：<span class="eq">骨頭分到 = E<sub>骨</sub>A<sub>骨</sub> ÷ (E<sub>骨</sub>A<sub>骨</sub> + E<sub>柄</sub>A<sub>柄</sub>)</span>骨頭外徑取 28 mm，E<sub>骨</sub> 取 20 GPa。實際上還有彎曲、扭轉和介面滑動，要用有限元素分析。</p>
+  <p class="note" style="margin-top:20px">把骨頭和柄當成兩根並聯的彈簧，只算軸向壓縮，假設完全黏合：<span class="eq">骨頭分到 = E<sub>骨</sub>A<sub>骨</sub> ÷ (E<sub>骨</sub>A<sub>骨</sub> + E<sub>柄</sub>A<sub>柄</sub>)</span>骨頭外徑取 28 mm，E<sub>骨</sub> 取 20 GPa。實際上還有彎曲、扭轉和介面滑動，要用有限元素分析。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>放進身體前要評估哪些項目</h3>
@@ -692,7 +692,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 </style>
 <section class="band field" id="chip">
   <h2>水道縮到頭髮那麼細，水就攪不動了</h2>
-  <p>兩杯水倒在一起，晃一下就混好了，靠的是漩渦。水道縮到跟頭髮一樣細，大約 0.1 mm，雷諾數常常連 1 都不到，漩渦出不來。兩股水並排流，中間一直留著界線。</p>
+  <p>兩杯水倒在一起，晃一下就混好了，靠的是漩渦。水道縮到跟頭髮一樣細，大約 0.1 mm，雷諾數常常連 1 都不到，漩渦出不來。兩股水並排流，中間一直留著界線。</p>
   <p>這時候只能等擴散，分子自己亂走，一點一點走到對面。用這種細水道處理一小滴檢體，叫微流體。先猜一次：流速不變，水道縮成一半寬，流到混勻的距離會剩幾分之幾？</p>
   <div class="row fit" id="mxPre" style="margin:24px 0 18px"><button data-v="2000">離子</button><button data-v="40" aria-pressed="true">蛋白質</button><button data-v="2">病毒</button><button data-v="0.02">細胞</button></div>
   <div class="panel">
@@ -706,7 +706,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="mxSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">水道長 1 公分，寬度沒有照比例畫。兩邊的濃度差剩 5% 當作混勻，算出來的距離是 <span class="nb">0.33 × 流速 × 寬度² ÷ 擴散係數</span>，流速當成到處一樣。擴散係數：離子 2000、蛋白質 40、病毒 2、細胞 0.02 µm²/s。</p>
+  <p class="note" style="margin-top:20px">水道長 1 公分，寬度沒有照比例畫。兩邊的濃度差剩 5% 當作混勻，算出來的距離是 <span class="nb">0.33 × 流速 × 寬度² ÷ 擴散係數</span>，流速當成到處一樣。擴散係數：離子 2000、蛋白質 40、病毒 2、細胞 0.02 µm²/s。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>細胞怕的是貼著它走的那層水</h3>
@@ -724,7 +724,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="wsSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">水道寬 1 mm、長 1 公分，培養液當成 37 °C 的水，黏度 0.7 mPa·s。<span class="nb">剪應力 = 6 × 黏度 × 流量 ÷（寬 × 高²），</span>水道夠扁的時候才準，這裡最多差一成多。細胞拉長多少、掉多少是示意，有實驗數字的只有兩點：1 Pa 時內皮細胞會順著水流排好；突然沖到 100 Pa，88% 的細胞掉了。</p>
+  <p class="note" style="margin-top:20px">水道寬 1 mm、長 1 公分，培養液當成 37 °C 的水，黏度 0.7 mPa·s。<span class="nb">剪應力 = 6 × 黏度 × 流量 ÷（寬 × 高²），</span>水道夠扁的時候才準，這裡最多差一成多。細胞拉長多少、掉多少是示意，有實驗數字的只有兩點：1 Pa 時內皮細胞會順著水流排好；突然沖到 100 Pa，88% 的細胞掉了。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>一顆液滴裝一顆細胞，要靠浪費</h3>
@@ -745,7 +745,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     <div>
       <h3>縮小十倍，每種力縮得不一樣多</h3>
       <p>長度縮成十分之一，表面積剩百分之一，體積剩千分之一。重力和慣性跟著體積走，變得不重要。黏滯力和表面張力跟著表面和邊長走，換它們當家。</p>
-      <p>表面張力會自己拉著水往前爬，縫越細拉得越用力。驗孕棒和快篩就是這樣，不用幫浦也不用電，樣本沿著一片多孔的硝化纖維膜走，5 到 30 分鐘就看得到線。</p>
+      <p>表面張力會自己拉著水往前爬，縫越細拉得越用力。驗孕棒和快篩就是這樣，不用幫浦也不用電，樣本沿著一片多孔的硝化纖維膜走，5 到 30 分鐘就看得到線。</p>
       <p>代價是水很難推。整條水道等比例縮成十分之一，流阻變成一千倍，跟<a href="#flow">血流</a>那章的四次方是同一件事。</p>
     </div>
     <dl class="spec">
@@ -776,7 +776,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
   <div class="two" style="margin-top:52px">
     <div>
       <h3>會呼吸的肺，做成一片晶片</h3>
-      <p>肺晶片中間隔著一片 10 微米厚、有很多小孔的 PDMS 薄膜。一面養肺泡細胞，通空氣；另一面養血管內皮細胞，流培養液。兩側抽真空，薄膜跟著一伸一縮，模仿呼吸。有拉伸的時候，奈米微粒引起的發炎比較嚴重，也比較容易穿到血管那一面。把細胞靜靜養在盤子裡，就看不到這個差別。</p>
+      <p>肺晶片中間隔著一片 10 微米厚、有很多小孔的 PDMS 薄膜。一面養肺泡細胞，通空氣；另一面養血管內皮細胞，流培養液。兩側抽真空，薄膜跟著一伸一縮，模仿呼吸。有拉伸的時候，奈米微粒引起的發炎比較嚴重，也比較容易穿到血管那一面。把細胞靜靜養在盤子裡，就看不到這個差別。</p>
       <p>美國 2022 年底修法，新藥要進人體試驗，可以拿動物以外的方法證明安全。2025 年 4 月 FDA 又公布路線圖，要一步一步減少動物試驗，先從單株抗體這類藥開始，器官晶片是其中一種工具。</p>
     </div>
     <div>
@@ -790,7 +790,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="ref" style="margin-top:12px">肺晶片的剖面。虛線是有小孔的薄膜，兩側一抽真空，它就被拉長。</p>
     </div>
   </div>
-  <p class="ref">資料：<a href="https://doi.org/10.1103/RevModPhys.77.977">Squires 和 Quake 2005</a>（擴散係數、大小、混合）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8628846">PMC8628846</a>（動脈的剪應力）、<a href="https://pubmed.ncbi.nlm.nih.gov/24630614/">PubMed 24630614</a>（內皮細胞順著水流排）、<a href="https://doi.org/10.1186/s12951-024-02334-6">J. Nanobiotechnol. 2024</a>（靜脈的剪應力、100 Pa 沖掉細胞）、<a href="https://doi.org/10.1039/C5LC00614G">Collins 等 2015</a>（液滴和卜瓦松分布）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4986465/">PMC4986465</a>（快篩）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2917889">PMC2917889</a>（PDMS 製程）、<a href="https://doi.org/10.1039/D1LC00288K">Lab Chip 2021</a>（PDMS 吸收小分子）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8002879">PMC8002879</a>（量產的方法）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8335790">PMC8335790</a>（肺晶片）、<a href="https://www.fda.gov/news-events/press-announcements/fda-announces-plan-phase-out-animal-testing-requirement-monoclonal-antibodies-and-other-drugs">FDA 2025 年 4 月公告</a>和 <a href="https://ntp.niehs.nih.gov/iccvamreport/2025/utilization/policies/up-12">NTP</a>（路線圖）</p>
+  <p class="ref">資料：<a href="https://doi.org/10.1103/RevModPhys.77.977">Squires 和 Quake 2005</a>（擴散係數、大小、混合）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8628846">PMC8628846</a>（動脈的剪應力）、<a href="https://pubmed.ncbi.nlm.nih.gov/24630614/">PubMed 24630614</a>（內皮細胞順著水流排）、<a href="https://doi.org/10.1186/s12951-024-02334-6">J. Nanobiotechnol. 2024</a>（靜脈的剪應力、100 Pa 沖掉細胞）、<a href="https://doi.org/10.1039/C5LC00614G">Collins 等 2015</a>（液滴和卜瓦松分布）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4986465/">PMC4986465</a>（快篩）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2917889">PMC2917889</a>（PDMS 製程）、<a href="https://doi.org/10.1039/D1LC00288K">Lab Chip 2021</a>（PDMS 吸收小分子）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8002879">PMC8002879</a>（量產的方法）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8335790">PMC8335790</a>（肺晶片）、<a href="https://www.fda.gov/news-events/press-announcements/fda-announces-plan-phase-out-animal-testing-requirement-monoclonal-antibodies-and-other-drugs">FDA 2025 年 4 月公告</a>和 <a href="https://ntp.niehs.nih.gov/iccvamreport/2025/utilization/policies/up-12">NTP</a>（路線圖）</p>
   <div class="fin"><button data-done="chip">這章讀完了</button><button data-qz="chip">這章的題目</button><button data-gl="chip">這章的英文詞彙</button></div>
 </section>
 
@@ -803,8 +803,8 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 </style>
 <section class="band field" id="signal">
   <h2>從一伏特的雜訊裡，撈出一毫伏的心跳</h2>
-  <p>貼在皮膚上的兩片電極，量到的心電圖只有 1 毫伏左右。身體同時像一根天線，收到牆壁裡 60 Hz 的市電，兩片電極可能一起被抬高 1.5 伏，是心電圖的一千五百倍。</p>
-  <p>好在這個 60 Hz 在兩片電極上幾乎一樣大，相減就消掉了。負責相減的是儀表放大器，減得多乾淨用共模拒斥比（CMRR）表示。先猜一次：順便把跟著呼吸的飄動也濾掉，心電圖會更準，還是更不準？</p>
+  <p>貼在皮膚上的兩片電極，量到的心電圖只有 1 毫伏左右。身體同時像一根天線，收到牆壁裡 60 Hz 的市電，兩片電極可能一起被抬高 1.5 伏，是心電圖的一千五百倍。</p>
+  <p>好在這個 60 Hz 在兩片電極上幾乎一樣大，相減就消掉了。負責相減的是儀表放大器，減得多乾淨用共模拒斥比（CMRR）表示。先猜一次：順便把跟著呼吸的飄動也濾掉，心電圖會更準，還是更不準？</p>
   <div class="row fit" id="sgPre" style="margin:24px 0 18px"><button data-v="70,0,150" aria-pressed="true">放大器差</button><button data-v="100,0,150">診斷用</button><button data-v="100,5,40">監視用</button><button data-v="100,8,20">濾過頭</button></div>
   <div class="panel">
     <svg class="ch" id="sgS" height="330" role="img" aria-label="螢幕上的心電圖，和心臟真正的訊號疊在一起比較"></svg>
@@ -819,7 +819,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     </div>
   </div>
   <p class="note" style="margin-top:20px">P 波是心房去極化，又高又尖的 R 波是心室去極化，圓圓的 T 波是心室再極化。R 波結束到 T 波開始，中間那段平的叫 ST 段，心肌缺血時會偏離基線。在 R 波高的導程，高通會把 ST 段拉低；在 S 波深的導程，反而會抬高。</p>
-  <p class="note" style="margin-top:10px">波形用 ECGSYN 的方程式，調成胸前 V5 導程的樣子，再加上 1.5 V 的共模市電、0.3 mV 的呼吸飄動和一點肌肉雜訊。濾波器是二階巴特沃斯，照即時機器的做法，只能一路往前算。診斷用留 0.05 到 150 Hz，監視用留 0.67 到 40 Hz。</p>
+  <p class="note" style="margin-top:10px">波形用 ECGSYN 的方程式，調成胸前 V5 導程的樣子，再加上 1.5 V 的共模市電、0.3 mV 的呼吸飄動和一點肌肉雜訊。濾波器是二階巴特沃斯，照即時機器的做法，只能一路往前算。診斷用留 0.05 到 150 Hz，監視用留 0.67 到 40 Hz。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>肌電圖要先翻成正的，再抹平</h3>
@@ -833,16 +833,16 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="emSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">訊號是模擬的：20 Hz 以上的隨機雜訊，乘上肌肉出力的大小。真的肌電圖跟力不成正比，貼的位置、皮下脂肪、疲勞都會改變它，所以通常拿來看「什麼時候」出力，要比大小得先做標準化。</p>
+  <p class="note" style="margin-top:20px">訊號是模擬的：20 Hz 以上的隨機雜訊，乘上肌肉出力的大小。真的肌電圖跟力不成正比，貼的位置、皮下脂肪、疲勞都會改變它，所以通常拿來看「什麼時候」出力，要比大小得先做標準化。</p>
 </section>
 <section class="band">
   <div class="two">
     <div>
       <h3>右腳那片電極不量訊號</h3>
-      <p>做心電圖時，右腳也會貼一片。機器把兩片電極共同的電壓反過來放大，從右腳送回身體，把 60 Hz 壓下去。這叫右腿驅動，是一個負回授，跟<a href="#feedback">身體調血壓</a>用的是同一招。</p>
-      <p>電極和皮膚之間還會有直流電壓，最多到 300 毫伏，比心電圖大三百倍。所以放大器的第一級不能開太大，不然還沒看到心跳就飽和了。</p>
+      <p>做心電圖時，右腳也會貼一片。機器把兩片電極共同的電壓反過來放大，從右腳送回身體，把 60 Hz 壓下去。這叫右腿驅動，是一個負回授，跟<a href="#feedback">身體調血壓</a>用的是同一招。</p>
+      <p>電極和皮膚之間還會有直流電壓，最多到 300 毫伏，比心電圖大三百倍。所以放大器的第一級不能開太大，不然還沒看到心跳就飽和了。</p>
       <h3 style="margin-top:34px">取樣太慢，快的會假扮成慢的</h3>
-      <p>類比訊號要變成數字，每秒量幾次叫取樣率。比取樣率一半還快的成分，會折回來變成假的低頻，混在裡面分不出來，這叫混疊。每秒取 100 點，60 Hz 的市電就會變成 100 − 60 = 40 Hz。所以類比的低通要放在取樣之前，數位化之後再濾就來不及了。美國心臟協會建議，心電圖要留到 150 Hz，每秒至少取 500 點。</p>
+      <p>類比訊號要變成數字，每秒量幾次叫取樣率。比取樣率一半還快的成分，會折回來變成假的低頻，混在裡面分不出來，這叫混疊。每秒取 100 點，60 Hz 的市電就會變成 100 − 60 = 40 Hz。所以類比的低通要放在取樣之前，數位化之後再濾就來不及了。美國心臟協會建議，心電圖要留到 150 Hz，每秒至少取 500 點。</p>
     </div>
     <dl class="spec">
       <div><dt>心電圖，大小</dt><dd>1<small>mV 左右</small></dd></div>
@@ -861,13 +861,13 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p>所以 IEC 60601-1 看設備碰到哪裡來分型。B 型不跟病人導通，BF 型會導通但不碰心臟，CF 型可以直接接心臟，漏電流的上限也最嚴，只有前兩種的十分之一。你做的貼片或導管要接電，第一件事就是決定它是哪一型。</p>
     </div>
     <div class="wb amp">
-      <div><span>CF 型，正常時的漏電上限</span><b>10 µA</b><i style="--a:0%;--b:16.7%"></i></div>
-      <div><span>B、BF 型，正常時的漏電上限</span><b>100 µA</b><i style="--a:0%;--b:33.3%"></i></div>
-      <div><span>直接碰到心臟：心室顫動</span><b>50–100 µA</b><i style="--a:28.3%;--b:33.3%;--c:var(--red)"></i></div>
-      <div><span>碰到皮膚：開始有感覺</span><b>1 mA</b><i style="--a:49.4%;--b:50.6%;--c:var(--ink2)"></i></div>
-      <div><span>碰到皮膚：肌肉抽住，放不開手</span><b>10–20 mA</b><i style="--a:66.7%;--b:71.7%;--c:var(--ink2)"></i></div>
-      <div><span>碰到皮膚：心室顫動</span><b>50–100 mA</b><i style="--a:78.3%;--b:83.3%;--c:var(--red)"></i></div>
-      <p class="ref">橫軸從 1 µA 到 1 A，每往右六分之一就是十倍。</p>
+      <div><span>CF 型，正常時的漏電上限</span><b>10 µA</b><i style="--a:0%;--b:16.7%"></i></div>
+      <div><span>B、BF 型，正常時的漏電上限</span><b>100 µA</b><i style="--a:0%;--b:33.3%"></i></div>
+      <div><span>直接碰到心臟：心室顫動</span><b>50–100 µA</b><i style="--a:28.3%;--b:33.3%;--c:var(--red)"></i></div>
+      <div><span>碰到皮膚：開始有感覺</span><b>1 mA</b><i style="--a:49.4%;--b:50.6%;--c:var(--ink2)"></i></div>
+      <div><span>碰到皮膚：肌肉抽住，放不開手</span><b>10–20 mA</b><i style="--a:66.7%;--b:71.7%;--c:var(--ink2)"></i></div>
+      <div><span>碰到皮膚：心室顫動</span><b>50–100 mA</b><i style="--a:78.3%;--b:83.3%;--c:var(--red)"></i></div>
+      <p class="ref">橫軸從 1 µA 到 1 A，每往右六分之一就是十倍。</p>
     </div>
   </div>
   <p class="ref">資料：<a href="https://www.analog.com/jp/resources/analog-dialogue/articles/ic-choices-for-ecg-systems.html">ADI</a>（共模電壓、電極直流電壓、CMRR、監視頻寬）、<a href="https://ti.com/lit/pdf/sbaa160">TI SBAA160</a>（右腿驅動）、<a href="https://doi.org/10.1016/j.hrthm.2007.01.027">AHA/ACC/HRS 2007</a>（濾波和取樣的建議）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8665024/table/T1">PMC8665024 表 1</a>（ST 段標準）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3388307/">Buendía-Fuentes 等 2012</a>（高通和 ST 段）、<a href="https://physionet.org/content/ecgsyn/1.0.0/">ECGSYN</a>、<a href="https://openstax.org/books/anatomy-and-physiology/pages/19-2-cardiac-muscle-and-electrical-activity">OpenStax 19.2</a>（各波的意思）、<a href="https://www.bu.edu/nmrc/files/2010/06/103.pdf">De Luca 等 2010</a>（肌電圖頻寬）、<a href="https://doi.org/10.1038/s41598-023-33319-4">Sci. Rep. 2023</a>（肌電圖大小）、StatPearls <a href="https://www.statpearls.com/point-of-care/20901">腦電圖波形</a>、<a href="https://www.ncbi.nlm.nih.gov/books/NBK532986">α 波</a>、<a href="https://www.openanesthesia.org/keywords/electrical-safety-in-the-operating-room/">OpenAnesthesia</a>（電流對人的影響）、<a href="https://psu.deltaww.com/en/industry-know-how/leakage-current-considerations-for-medical-power-supplies">台達</a>（IEC 60601-1 漏電上限）、<a href="https://medical.meanwell.com/newsInfo.aspx?c=5&amp;i=623">明緯</a>（B、BF、CF 型）</p>
@@ -879,7 +879,9 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 /* 八個方向的圓點排成一圈，箭頭畫在中間 */
 .dial{position:relative;aspect-ratio:1}.dial svg{position:absolute;inset:0;height:100%}
 .dial button{position:absolute;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%)}.dial button::after{content:"";position:absolute;inset:-5px}
+section p a[href^="#"]{white-space:nowrap}
 .lit{paint-order:stroke;stroke:var(--deep);stroke-width:5px;stroke-linejoin:round}
+.dial button:not([aria-pressed="true"]){background:var(--field)}
 .dial button.at{box-shadow:0 0 0 3px var(--field),0 0 0 6px var(--coral)}
 </style>
 <section class="band field" id="neuro">
@@ -899,7 +901,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="smSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">把電極當成一個點，<span class="nb">門檻電流 = K × 距離²。</span>K 借用大腦皮質神經元模型的 483 µA/mm²（脈寬 0.2 毫秒）。脈寬越短門檻越高，照 <span class="nb">1 + 時值 ÷ 脈寬</span> 的比例變；時值是門檻剛好變成最低值兩倍的脈寬，取 229 微秒。真的神經元差很多，貓的大腦皮質量到 272 到 3460。目標和內囊的位置是示意。刻度上淡的那段是 35 到 100 µC/cm²，光滑白金的上限落在這裡，看脈衝和表面而定。</p>
+  <p class="note" style="margin-top:20px">把電極當成一個點，<span class="nb">門檻電流 = K × 距離²。</span>K 借用大腦皮質神經元模型的 483 µA/mm²（脈寬 0.2 毫秒）。脈寬越短門檻越高，照 <span class="nb">1 + 時值 ÷ 脈寬</span> 的比例變；時值是門檻剛好變成最低值兩倍的脈寬，取 229 微秒。真的神經元差很多，貓的大腦皮質量到 272 到 3460。目標和內囊的位置是示意。刻度上淡的那段是 35 到 100 µC/cm²，光滑白金的上限落在這裡，看脈衝和表面而定。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>聽一顆神經元不準，聽一群就準了</h3>
@@ -923,20 +925,20 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
     <div>
       <h3>離得越遠，聽到的越像全場的吵鬧聲</h3>
       <p>站在球場外面，只聽得到全場一起歡呼。坐進看台，聽得到這一區在喊什麼。麥克風湊到一個人嘴邊，才聽得清楚他說的話。</p>
-      <p>腦電圖貼在頭皮上，隔著頭骨，聽到的是好幾公分範圍加起來的總和。想聽單一神經元，電極要插進大腦，離它不到 0.14 mm。離得越近，資訊越多，要冒的手術風險也越大。</p>
+      <p>腦電圖貼在頭皮上，隔著頭骨，聽到的是好幾公分範圍加起來的總和。想聽單一神經元，電極要插進大腦，離它不到 0.14 mm。離得越近，資訊越多，要冒的手術風險也越大。</p>
     </div>
     <div class="wb amp">
-      <div><span>腦電圖 EEG，貼在頭皮</span><b>5–7 cm</b><i style="--a:92.5%;--b:96.1%"></i></div>
-      <div><span>皮質腦電圖 ECoG，鋪在腦的表面</span><b>2–5 mm</b><i style="--a:57.5%;--b:67.5%"></i></div>
-      <div><span>局部場電位 LFP，插進腦裡</span><b>0.1–1 mm</b><i style="--a:25%;--b:50%"></i></div>
-      <div><span>單一神經元的尖峰，插進腦裡</span><b>0.05–0.14 mm</b><i style="--a:17.5%;--b:28.7%"></i></div>
-      <p class="ref">一個電極大約分得清多大的範圍。橫軸從 0.01 mm 到 10 公分，每往右四分之一就是十倍。</p>
+      <div><span>腦電圖 EEG，貼在頭皮</span><b>5–7 cm</b><i style="--a:92.5%;--b:96.1%"></i></div>
+      <div><span>皮質腦電圖 ECoG，鋪在腦的表面</span><b>2–5 mm</b><i style="--a:57.5%;--b:67.5%"></i></div>
+      <div><span>局部場電位 LFP，插進腦裡</span><b>0.1–1 mm</b><i style="--a:25%;--b:50%"></i></div>
+      <div><span>單一神經元的尖峰，插進腦裡</span><b>0.05–0.14 mm</b><i style="--a:17.5%;--b:28.7%"></i></div>
+      <p class="ref">一個電極大約分得清多大的範圍。橫軸從 0.01 mm 到 10 公分，每往右四分之一就是十倍。</p>
     </div>
   </div>
   <div class="two" style="margin-top:52px">
     <div>
       <h3>腦像豆腐，矽像石頭</h3>
-      <p>矽的彈性模數大約 170 GPa，腦只有 3 kPa 左右，差了五千多萬倍。腦會跟著心跳和呼吸晃動，硬的探針跟不上，一直磨到旁邊的組織，周圍就長出膠細胞疤痕，把電極和神經元隔開，訊號慢慢變差。</p>
+      <p>矽的彈性模數大約 170 GPa，腦只有 3 kPa 左右，差了五千多萬倍。腦會跟著心跳和呼吸晃動，硬的探針跟不上，一直磨到旁邊的組織，周圍就長出膠細胞疤痕，把電極和神經元隔開，訊號慢慢變差。</p>
       <p>解法有兩條路，都是<a href="#material">材料</a>的題目。一條是做得更細、更軟，換成聚醯亞胺這類塑膠薄膜，只是太軟會插不進去，要先靠一根硬的導針帶著走。另一條是改接點的表面，磨粗，或鍍上氧化銥、導電高分子 PEDOT，讓同樣大小的接點換更多電荷。</p>
       <h3 style="margin-top:34px">送進去的電荷要收回來</h3>
       <p>只往一個方向送電，電極表面會越積越多電荷，開始電解水。所以每送一個負脈衝，後面就跟一個電荷量相同的正脈衝，把電荷收回來，叫電荷平衡。</p>
@@ -999,7 +1001,7 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
       <p class="hint" id="ctSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">畫面照醫院的習慣，從腳往頭看，所以病人的右邊在你的左手邊。計算用平行射束，每格 1.75 mm，最多 180 個角度；真的 CT 用扇形射束，切成 512 × 512 格，轉一圈拍一千到兩千張。100% 的劑量取美國放射學會列的胸部 CT 6.1 mSv，背景輻射取台灣每人每年 2.37 mSv。</p>
+  <p class="note" style="margin-top:20px">畫面照醫院的習慣，從腳往頭看，所以病人的右邊在你的左手邊。計算用平行射束，每格 1.75 mm，最多 180 個角度；真的 CT 用扇形射束，切成 512 × 512 格，轉一圈拍一千到兩千張。100% 的劑量取美國放射學會列的胸部 CT 6.1 mSv，背景輻射取台灣每人每年 2.37 mSv。</p>
 </section>
 <section class="band field" style="padding-top:0">
   <h3>MRI 的黑白是人選出來的</h3>
@@ -1020,17 +1022,17 @@ svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:14px/1 "Noto S
 </section>
 <section class="band field" style="padding-top:0">
   <h3>超音波看得細，就看不深</h3>
-  <p>探頭送出幾百萬赫茲的聲音，碰到兩種組織的交界會彈回來一點。從送出到聽到的時間，乘上聲速 1540 m/s 再除以二，就是深度。頻率越高，波長越短，看得越細，可是被組織吃掉得也越快。</p>
-  <p>下面是探頭放在右邊兩根肋骨中間，往身體裡看 14 公分的畫面。把頻率往右拉，看腎臟什麼時候不見。</p>
+  <p>探頭送出幾百萬赫茲的聲音，碰到兩種組織的交界會彈回來一點。從送出到聽到的時間，乘上聲速 1540 m/s 再除以二，就是深度。頻率越高，波長越短，看得越細，可是被組織吃掉得也越快。</p>
+  <p>下面是探頭放在右邊兩根肋骨中間，往身體裡看 14 公分的畫面。把頻率往右拉，看腎臟什麼時候不見。</p>
   <div class="panel duo" style="margin-top:18px">
-    <div class="scan"><canvas id="usC" width="200" height="560" role="img" aria-label="右上腹的超音波畫面：上面是肝臟，左下是右腎"></canvas><span style="left:42%;top:40%">肝臟</span><span style="left:28%;top:84%">右腎</span><span style="right:5%;top:76%">腸子裡的氣<br>把聲音擋住</span><span class="cm" style="top:35.7%">5</span><span class="cm" style="top:71.4%">10 公分</span><div id="usL" hidden>再深就聽不清楚</div></div>
+    <div class="scan"><canvas id="usC" width="200" height="560" role="img" aria-label="右上腹的超音波畫面：上面是肝臟，左下是右腎"></canvas><span style="left:42%;top:40%">肝臟</span><span style="left:28%;top:84%">右腎</span><span style="right:5%;top:76%">腸子裡的氣<br>把聲音擋住</span><span class="cm" style="top:35.7%">5</span><span class="cm" style="top:71.4%">10 公分</span><div id="usL" hidden>再深就聽不清楚</div></div>
     <dl class="out" id="usOut"></dl>
     <div class="ctls">
       <label class="ctl"><span>探頭的頻率<output id="usFO"></output></span><input type="range" id="usF" min="4" max="24" step="1" value="7"></label>
       <p class="hint" id="usSay"></p>
     </div>
   </div>
-  <p class="note" style="margin-top:20px">組織每公分、每 MHz 大約吃掉 0.5 dB，來回各算一次，總共少 60 dB 就當作聽不清楚，所以深度大約是 60 ÷ 頻率。畫面裡的顆粒是很多小回音互相干涉出來的，叫斑點雜訊，顆粒的大小跟著波長走。</p>
+  <p class="note" style="margin-top:20px">組織每公分、每 MHz 大約吃掉 0.5 dB，來回各算一次，總共少 60 dB 就當作聽不清楚，所以深度大約是 60 ÷ 頻率。畫面裡的顆粒是很多小回音互相干涉出來的，叫斑點雜訊，顆粒的大小跟著波長走。</p>
 </section>
 <section class="band">
   <div class="two">

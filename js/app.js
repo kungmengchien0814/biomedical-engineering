@@ -735,4 +735,10 @@ nextCard();
 paint();
 /* 分頁開著過夜，回來時換成新的一天 */
 let shown=day(Date.now());document.addEventListener('visibilitychange',()=>{const d=day(Date.now());if(document.hidden||d===shown)return;shown=d;nextCard();refresh.forEach(f=>f());hello()});
+/* 數字和單位不要拆成兩行。內文已經用不斷行空格，這裡補上即時產生的說明、題目和詳解。選項不動，因為對答案時要比對選項的字 */
+{
+const U=/(\d) (?=(?:mm|µm|cm|nm|µC|mPa|kPa|MPa|GPa|Pa|kHz|MHz|Hz|mV|µV|mA|µA|mL|mmHg|kg|N|mSv|HU|dB|mOsm|°C|m\/s|微米|奈米|毫秒|微秒|公分|公尺|公里|公升|公斤|分鐘|小時)(?![A-Za-z]))/g;
+const tie=p=>{const w=document.createTreeWalker(p,4);for(let n;n=w.nextNode();){if(n.parentElement.closest('button'))continue;const t=n.data.replace(U,'$1\u00a0');if(t!==n.data)n.data=t}},look=new MutationObserver(l=>new Set(l.map(r=>r.target)).forEach(tie));
+for(const p of $$('.hint,.note[id],#loop,#qz')){tie(p);look.observe(p,{childList:true,subtree:true})}
+}
 }
